@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Recorder from "./recorder";
 import {headers} from "next/headers";
 import {redirect} from "next/navigation";
 import {auth} from "@/lib/auth";
@@ -18,6 +19,7 @@ export default async function Page(){
    <section className="b449-card"><h2>Reported failures</h2><strong className="b449-value">{s.summary.ownerReportedOutcomes.FAILED}</strong></section>
    <section className="b449-card"><h2>Independently certified</h2><strong className="b449-value">Not verified</strong></section>
   </div>
+  <Recorder/>
   <section className="b449-section"><h2>Latest recorded journey attempts</h2>
    {s.attempts.length===0?<p>No attempts have been recorded. No customer-journey success rate can be calculated.</p>:
     <div className="b449-apps">{s.attempts.map(a=><article className="b449-app" key={a.record_id}>
