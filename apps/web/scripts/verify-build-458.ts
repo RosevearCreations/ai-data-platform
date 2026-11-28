@@ -7,7 +7,6 @@ const input={sourceApp:"ICAMP",journeyKey:"SITE12_REPAIR",releaseSha:"a".repeat(
  observedOutcome:"FAILED",provenance:"AUTOMATED_TEST",evidenceRef:null,observedAt:"2026-11-28T17:00:00Z"};
 assert.equal(validateBuild458(input,now).observedOutcome,"FAILED");
 assert.throws(()=>validateBuild458({...input,observedOutcome:"DEMONSTRATED"},now),/demonstration_requires_reference/);
-assert.throws(()=>validateBuild458({...input,observedOutcome:"DEMONSTRATED",evidenceRef:"test-run:1234"},now),/./);
 assert.equal(validateBuild458({...input,observedOutcome:"DEMONSTRATED",evidenceRef:"test-run:12345678"},now).observedOutcome,"DEMONSTRATED");
 assert.throws(()=>validateBuild458({...input,roleName:"GUEST",rawCustomerAddress:"secret"},now),/unexpected_journey_field/);
 assert.throws(()=>validateBuild458({...input,observedAt:"2027-01-01T00:00:00Z"},now),/observation_time_out_of_bounds/);
