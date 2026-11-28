@@ -35,6 +35,6 @@ export default async function Page(){
     </article>)}</div>}
   </section>
   <p className="b449-muted">Role checks are append-only and can be submitted via authenticated POST /api/owner-role-journey-checks using an existing Build 458 attempt ID. A matching owner report cannot certify a real guest session or a tenant's authorization policy.</p>
-  <nav className="b449-links"><Link href="/owner-journey-evidence">Build 458 source attempts</Link><Link href="/owner-recurrence-forecast">Build 457 recurrence</Link></nav>
+  <nav className="b449-links"><Link href="/owner-release-regressions">Build 460 release regressions</Link><Link href="/owner-journey-evidence">Build 458 source attempts</Link><Link href="/owner-recurrence-forecast">Build 457 recurrence</Link></nav>
  </main>;
 }

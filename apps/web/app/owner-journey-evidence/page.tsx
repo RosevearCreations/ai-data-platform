@@ -31,6 +31,6 @@ export default async function Page(){
      </article>)}</div>}
   </section>
   <p className="b449-muted">Record attempts using authenticated POST /api/owner-journey-evidence with the exact release SHA and source evidence reference. This interface does not seed successful results or access peer application customer data.</p>
-  <nav className="b449-links"><Link href="/owner-role-journey-checks">Build 459 multi-role checks</Link><Link href="/owner-recurrence-forecast">Build 457 recurrence</Link><Link href="/owner-incident-intelligence">Build 456 incident intelligence</Link></nav>
+  <nav className="b449-links"><Link href="/owner-release-regressions">Build 460 release regressions</Link><Link href="/owner-role-journey-checks">Build 459 multi-role checks</Link><Link href="/owner-recurrence-forecast">Build 457 recurrence</Link><Link href="/owner-incident-intelligence">Build 456 incident intelligence</Link></nav>
  </main>;
 }
