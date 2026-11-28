@@ -1,10 +1,11 @@
 import {randomUUID} from "node:crypto";
+import type {PoolClient} from "pg";
 import {withUserDatabase} from "./database";
-import {BUILD458_SCHEMA,validateBuild458,countBuild458,type JourneyInput} from "./build458-journey-policy";
+import {BUILD458_SCHEMA,validateBuild458,countBuild458} from "./build458-journey-policy";
 type AttemptRow={record_id:string;source_app:string;journey_key:string;release_sha:string;role_name:string;
  device_class:string;device_mode:string;attempt_key:string;observed_outcome:string;provenance:string;
  evidence_ref:string|null;observed_at:Date;recorded_at:Date;verification_state:string};
-async function requireOwner(userId:string,client:Parameters<Parameters<typeof withUserDatabase>[1]>[0]){
+async function requireOwner(client:PoolClient){
  const role=await client.query<{role:string|null}>("select app.current_master_sysop_role() as role");
  if(role.rows[0]?.role!=="owner")throw new Error("build458_owner_required");
 }
@@ -12,7 +13,7 @@ const fields="record_id,source_app,journey_key,release_sha,role_name,device_clas
 export async function recordBuild458OwnerAttempt(userId:string,payload:unknown){
  const input=validateBuild458(payload);
  return withUserDatabase(userId,async client=>{
-  await requireOwner(userId,client);
+  await requireOwner(client);
   const id=randomUUID();
   const r=await client.query<{record_id:string}>(`insert into app.master_build458_journey_attempts
    (record_id,source_app,journey_key,release_sha,role_name,device_class,device_mode,attempt_key,
@@ -37,7 +38,7 @@ export async function recordBuild458OwnerAttempt(userId:string,payload:unknown){
 }
 export async function readBuild458OwnerRegistry(userId:string){
  return withUserDatabase(userId,async client=>{
-  await requireOwner(userId,client);
+  await requireOwner(client);
   const rows=await client.query<AttemptRow>(`select ${fields} from app.master_build458_journey_attempts
    order by recorded_at desc limit 200`);
   const attempts=rows.rows.map(r=>({...r,observed_at:r.observed_at.toISOString(),recorded_at:r.recorded_at.toISOString()}));
