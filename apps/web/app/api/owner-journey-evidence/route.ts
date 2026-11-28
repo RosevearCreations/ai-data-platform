@@ -13,6 +13,9 @@ export async function GET(){
 export async function POST(request:Request){
  const s=await session();
  if(!s)return Response.json({error:"authentication_required"},{status:401,headers:h});
+ const origin=request.headers.get("origin");
+ if(origin&&origin!==new URL(request.url).origin)return Response.json({error:"cross_origin_denied"},{status:403,headers:h});
+ if(!request.headers.get("content-type")?.startsWith("application/json"))return Response.json({error:"json_required"},{status:415,headers:h});
  const length=Number(request.headers.get("content-length")??0);
  if(length>4096)return Response.json({error:"payload_too_large"},{status:413,headers:h});
  let body:unknown;
