@@ -11,6 +11,7 @@ if (!["promotion", "legacy"].includes(suite)) {
 const suites = {
   promotion: [
     ["pnpm", ["typecheck"], "workspace typecheck"],
+    ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-458.ts"], "Build 458 owner-only journey evidence, idempotency and no-fabricated-proof checks"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-457.ts"], "Build 457 historical recurrence and recommendation boundaries"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-456.ts"], "Build 456 incident intelligence dedup, RLS and recovery evidence"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-455.ts"], "Build 455 durable exception and recovery verification"],
