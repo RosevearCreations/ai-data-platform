@@ -32,6 +32,6 @@ export default async function Page(){
    <p>{s.recentSnapshots.length} recent forecast receipts. These record classifications, not authorized repairs.</p>
   </section>
   <p className="b449-muted">Original signed source evidence, physical Windows recovery, external app credentials and cross-application operations remain independent authorization gates.</p>
-  <nav className="b449-links"><Link href="/owner-incident-intelligence">Build 456 incident intelligence</Link><Link href="/owner-exception-history">Build 455 exception ledger</Link></nav>
+  <nav className="b449-links"><Link href="/owner-journey-evidence">Build 458 journey evidence</Link><Link href="/owner-incident-intelligence">Build 456 incident intelligence</Link><Link href="/owner-exception-history">Build 455 exception ledger</Link></nav>
  </main>;
 }
