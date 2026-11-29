@@ -1,0 +1,41 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {assessBuild461} from "../lib/build461-evidence-scoring-policy";
+const missing=assessBuild461([]);
+assert.equal(missing.denominator,9);
+assert.equal(missing.missing,9);
+assert.equal(missing.reportedComplete,0);
+assert.equal(missing.reportedCompletionPercent,0);
+assert.equal(missing.certifiedCompletionPercent,null);
+assert.equal(missing.qualityPoints,0);
+const base={source_app:"ICAMP",journey_key:"SITE12_REPAIR",actor_role:"GUEST",target_role:"GUEST",
+ action_key:"OWN_STAY_REQUEST",expected_access:"ALLOW",certification:"UNVERIFIED"};
+const sample=[{...base,observed_access:"ALLOW",session_evidence:"SEPARATE_AUTHENTICATED_SESSIONS",
+ evidence_ref:"test-run:abc12345",captured_at:"2026-11-28T18:00:00Z"}];
+const reported=assessBuild461(sample);
+assert.equal(reported.denominator,9);
+assert.equal(reported.reportedComplete,1);
+assert.equal(reported.missing,8);
+assert.equal(reported.qualityPoints,3);
+assert.equal(reported.independentlyCertified,0);
+const simulated=assessBuild461([{...sample[0],session_evidence:"SIMULATED"}]);
+assert.equal(simulated.reportedComplete,0);
+assert.equal(simulated.qualityPoints,1);
+const newerFailure=assessBuild461(sample.concat({...sample[0],observed_access:"DENY",
+ captured_at:"2026-11-28T19:00:00Z"}));
+assert.equal(newerFailure.reportedComplete,0);
+assert.equal(newerFailure.failedOrMismatch,1);
+const notTested=assessBuild461([{...sample[0],observed_access:"NOT_TESTED",evidence_ref:null}]);
+assert.equal(notTested.reportedComplete,0);
+assert.equal(notTested.qualityPoints,1);
+assert.equal(reported.applications.find(a=>a.app==="YARD_WORKERS")?.missing,2);
+const db=readFileSync(new URL("../lib/build461-evidence-scoring-database.ts",import.meta.url),"utf8");
+assert.match(db,/current_master_sysop_role/);
+assert.match(db,/master_build459_role_journey_checks/);
+assert.match(db,/limit 1000/);
+assert.doesNotMatch(db,/insert into|update app\./);
+const api=readFileSync(new URL("../app/api/owner-evidence-quality/route.ts",import.meta.url),"utf8");
+assert.match(api,/authentication_required/);
+const page=readFileSync(new URL("../app/owner-evidence-quality/page.tsx",import.meta.url),"utf8");
+assert.match(page,/Missing and simulated checks never count as completed/);
+console.log("Build 461 fixed-denominator scoring, missing evidence, latest mismatch, simulated exclusion, owner boundary: PASS");
