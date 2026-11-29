@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {BUILD_432_ALL_SOURCES} from "../lib/master-build432-seven-source-closure";
+import {reconcileBuild462} from "../lib/build462-source-freshness-policy";
+const now=new Date("2026-11-29T14:00:00Z");
+const good=Object.fromEntries(BUILD_432_ALL_SOURCES.map(app=>[app,{
+ verified:true,receiptId:"receipt-"+app,sourceCommit:"a".repeat(40),detail:"signed_challenge_verified"}]));
+const snapshot={closure_id:"foo",mode:"CRON",verified_sources:7,
+ state:"SEVEN_OF_SEVEN_GENUINE_SIGNED_LIVE",source_receipt_ids:good,observed_at:"2026-11-29T13:59:00Z"};
+const current=reconcileBuild462([snapshot],now);
+assert.equal(current.denominator,7);assert.equal(current.freshSignedSnapshots,7);
+assert.equal(current.admissionStatus,"CURRENT_SNAPSHOT_7_OF_7");
+assert.equal(current.independentFieldCertified,0);
+assert.equal(reconcileBuild462([{...snapshot,observed_at:"2026-11-29T13:40:00Z"}],now).freshSignedSnapshots,0);
+assert.equal(reconcileBuild462([{...snapshot,observed_at:"2026-11-29T12:40:00Z"}],now).rows[0].state,"STALE_SIGNED_SNAPSHOT");
+assert.equal(reconcileBuild462([{...snapshot,observed_at:"2026-11-29T14:01:00Z"}],now).admissionStatus,"INVALID_SWEEP_TIME");
+assert.equal(reconcileBuild462([],now).admissionStatus,"NO_EVIDENCE");
+const missing={...good,"icamp":{verified:false,receiptId:null,sourceCommit:null,detail:"missing"}};
+const hold=reconcileBuild462([{...snapshot,verified_sources:6,state:"SEVEN_SOURCE_CLOSURE_HOLD",source_receipt_ids:missing}],now);
+assert.equal(hold.freshSignedSnapshots,6);
+assert.equal(hold.admissionStatus,"HOLD_INCOMPLETE_OR_STALE");
+assert.equal(hold.rows.find(x=>x.appId==="icamp")?.state,"UNVERIFIED_SOURCE");
+assert.equal(reconcileBuild462([{...snapshot,verified_sources:7,source_receipt_ids:missing}],now).admissionStatus,"SNAPSHOT_COUNT_MISMATCH");
+assert.equal(reconcileBuild462([{...snapshot,source_receipt_ids:{...good,"yw":null}}],now).rows.find(x=>x.appId==="yw")?.state,"MISSING_RECEIPT");
+assert.equal(reconcileBuild462([{...snapshot,source_receipt_ids:{...good,"yw":{verified:true,receiptId:"",sourceCommit:"a".repeat(40)}}}],now).rows.find(x=>x.appId==="yw")?.state,"MALFORMED_SOURCE_EVIDENCE");
+const db=readFileSync(new URL("../lib/build462-source-freshness-database.ts",import.meta.url),"utf8");
+assert.match(db,/current_master_sysop_role/);
+assert.match(db,/master_build432_closure_runs/);
+assert.doesNotMatch(db,/insert into|update app\./);
+const page=readFileSync(new URL("../app/owner-seven-source-freshness/page.tsx",import.meta.url),"utf8");
+assert.match(page,/does not run live challenges/);
+const route=readFileSync(new URL("../app/api/owner-seven-source-freshness/route.ts",import.meta.url),"utf8");
+assert.match(route,/authentication_required/);
+console.log("Build 462 seven-source signed sweep freshness, missing/stale/invalid counts and independent field gate: PASS");
