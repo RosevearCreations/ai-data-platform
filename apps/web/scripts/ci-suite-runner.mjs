@@ -11,6 +11,10 @@ if (!["promotion", "legacy"].includes(suite)) {
 const suites = {
   promotion: [
     ["pnpm", ["typecheck"], "workspace typecheck"],
+    ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-463.ts"], "Build 463 free repair stages and guest/map witness holds"],
+    ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-464.ts"], "Build 464 paid add-on settlement and inventory missing-evidence holds"],
+    ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-465.ts"], "Build 465 offline and duplicate event replay integrity"],
+    ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-463-465-integration.ts"], "Build 463–465 owner-only Site 12 backlog dashboard integration"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-462.ts"], "Build 462 seven-source signed closure freshness and anti-false-green boundaries"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-461.ts"], "Build 461 fixed-denominator evidence quality, missing results and no false certification"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-460.ts"], "Build 460 cross-release regression with role/device, missing evidence and honest denominators"],
