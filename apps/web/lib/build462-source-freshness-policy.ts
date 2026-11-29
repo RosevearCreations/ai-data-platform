@@ -47,8 +47,6 @@ export function reconcileBuild462(snapshots:readonly ClosureSnapshot[],now=new D
  const fresh=rows.filter(r=>r.freshSignedSnapshot).length;
  const missing=rows.filter(r=>r.state==="NO_SNAPSHOT"||r.state==="MISSING_RECEIPT").length;
  const notCurrent=rows.length-fresh;
- const sweepConsistent=latest?.verified_sources===rows.filter(r=>r.signedInLastSnapshot).length &&
-  latest?.state===(fresh===7?"SEVEN_OF_SEVEN_GENUINE_SIGNED_LIVE":"SEVEN_SOURCE_CLOSURE_HOLD");
  // Consistency is assessed for the stored snapshot, not for the current freshness window.
  const snapshotSourceCount=rows.filter(r=>r.signedInLastSnapshot).length;
  const latestSweepConsistent=!!latest&&latest.verified_sources===snapshotSourceCount&&
