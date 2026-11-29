@@ -36,6 +36,6 @@ export default async function Page(){
     </article>)}</div>}
   </section>
   <p className="b449-muted">Percentages require at least {data.summary.sampleMinimum} decisive observations per release with no unverified attempts. Latest {data.observedRows} registry rows assessed; capped at 1,000. Release ordering uses observation times, never alphabetical SHA order. This diagnostic never changes peer apps or their customer records.</p>
-  <nav className="b449-links"><Link href="/owner-journey-evidence">Build 458 journey attempts</Link><Link href="/owner-role-journey-checks">Build 459 role checks</Link></nav>
+  <nav className="b449-links"><Link href="/owner-evidence-quality">Build 461 evidence quality</Link><Link href="/owner-journey-evidence">Build 458 journey attempts</Link><Link href="/owner-role-journey-checks">Build 459 role checks</Link></nav>
  </main>;
 }
