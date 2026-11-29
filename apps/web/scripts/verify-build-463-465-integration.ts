@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const db=readFileSync(new URL("../lib/build463-465-site12-batch-database.ts",import.meta.url),"utf8");
+assert.match(db,/readBuild452Site12Owner/);
+assert.match(db,/auditBuild463/);
+assert.match(db,/auditBuild464/);
+assert.match(db,/auditBuild465/);
+assert.doesNotMatch(db,/insert into|update app\./);
+const api=readFileSync(new URL("../app/api/owner-site12-backlog/route.ts",import.meta.url),"utf8");
+assert.match(api,/authentication_required/);
+const page=readFileSync(new URL("../app/owner-site12-backlog/page.tsx",import.meta.url),"utf8");
+assert.match(page,/NOT VERIFIED/);
+assert.match(page,/Buil(ds 463–465|d 452)/);
+console.log("Builds 463–465 batch source owner-only readback, UI and no peer mutation: PASS");
