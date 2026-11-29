@@ -11,6 +11,7 @@ if (!["promotion", "legacy"].includes(suite)) {
 const suites = {
   promotion: [
     ["pnpm", ["typecheck"], "workspace typecheck"],
+    ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-461.ts"], "Build 461 fixed-denominator evidence quality, missing results and no false certification"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-460.ts"], "Build 460 cross-release regression with role/device, missing evidence and honest denominators"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-459.ts"], "Build 459 multi-role session evidence and permission-boundary checks"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-458.ts"], "Build 458 owner-only journey evidence, idempotency and no-fabricated-proof checks"],
