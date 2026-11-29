@@ -34,6 +34,6 @@ export default async function Page(){
    </article>)}</div>
   </section>
   <p className="b449-muted">Denominator: {r.baseline}. Owner-only read of {r.observationsExamined} latest observations (limit {r.sourceLimit}); {r.truncatedAtLimit?"source limit reached: earlier evidence may be omitted":"no source-limit indication"}. Certified completion remains unavailable until independent evidence is admitted and verified.</p>
-  <nav className="b449-links"><Link href="/owner-release-regressions">Build 460 regression comparisons</Link><Link href="/owner-role-journey-checks">Build 459 role observations</Link><Link href="/owner-journey-evidence">Build 458 attempts</Link></nav>
+  <nav className="b449-links"><Link href="/owner-seven-source-freshness">Build 462 seven-source freshness</Link><Link href="/owner-release-regressions">Build 460 regression comparisons</Link><Link href="/owner-role-journey-checks">Build 459 role observations</Link><Link href="/owner-journey-evidence">Build 458 attempts</Link></nav>
  </main>;
 }
