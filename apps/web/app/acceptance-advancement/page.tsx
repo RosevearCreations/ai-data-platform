@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { ServerShellThemeAcceptancePanel } from "@/components/server-shell-theme-acceptance-panel";
 import { auth } from "@/lib/auth";
 import { build413AcceptanceSummary } from "@/lib/master-acceptance-advancement";
+import "./acceptance-readable.css";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,7 @@ export default async function AcceptanceAdvancementPage() {
   const summary = build413AcceptanceSummary();
 
   return (
-    <main className="shell reviewShell masterInstrumentShell opsCommandScreen opsCommandScreen--status">
+    <main className="shell acceptanceReadable reviewShell masterInstrumentShell opsCommandScreen opsCommandScreen--status">
       <section className="hero reviewHero">
         <p className="eyebrow">Build 413 · Seven-Application Acceptance</p>
         <h1>Role, Device, Accessibility, Performance &amp; UX Advancement</h1>
