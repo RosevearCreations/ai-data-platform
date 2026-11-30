@@ -149,7 +149,7 @@ export function build467FieldWeatherBoundary(input:readonly Build467Event[],now=
    return !!release.evidenceRef&&!!prior&&!!priorDecision&&!!priorObservation&&
     !!priorDecision.evidenceRef&&!!priorObservation.evidenceRef&&
     ["workable","caution"].includes(priorDecision.decisionCode??"")&&
-    order(priorDecision,priorObservation)>0&&
+    order(priorObservation,prior)>0&&order(priorDecision,priorObservation)>0&&
     Number.isFinite(observationAgeMs)&&observationAgeMs>=0&&observationAgeMs<=24*60*60000;
   };
   let unsafeAttemptReports=0;
@@ -165,13 +165,19 @@ export function build467FieldWeatherBoundary(input:readonly Build467Event[],now=
    if(currentWeatherBlocked||(priorHold&&!clear))unsafeAttemptReports++;
   }
   const lastRelease=releases.at(-1)??null;
+  const latestWeatherDecision=decisions.at(-1);
+  const postReleaseWeatherBlock=!!lastRelease&&!!latestWeatherDecision&&
+   order(latestWeatherDecision,lastRelease)>0&&
+   ["postpone","reschedule","blocked"].includes(latestWeatherDecision.decisionCode??"");
   let noWorkState="NO_NO_WORK_HOLD_EVIDENCE";
   if(noWorkActive)noWorkState="SOURCE_REPORTED_NO_WORK_HOLD";
+  else if(postReleaseWeatherBlock)noWorkState="RELEASE_OVERRIDDEN_BY_WEATHER_HOLD";
   else if(latestBoundary&&lastRelease){
    noWorkState=releaseWithEvidence(lastRelease)?
     "SOURCE_REPORTED_RELEASE_NOT_INDEPENDENTLY_VERIFIED":
     "UNVERIFIED_RELEASE_EVIDENCE";
   }
+  if(postReleaseWeatherBlock)issues.push("POST_RELEASE_WEATHER_BLOCK");
   if(noWorkActive)issues.push("ACTIVE_SOURCE_NO_WORK_HOLD");
   if(lastRelease&&!releaseWithEvidence(lastRelease))issues.push("RELEASE_UNLINKED_TO_FRESH_SOURCE_AUTHORITY");
   if(unsafeAttemptReports>0)issues.push("WORK_ATTEMPT_REPORTED_DURING_NO_WORK_HOLD");
