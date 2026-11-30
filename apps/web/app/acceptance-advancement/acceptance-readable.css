@@ -1,0 +1,49 @@
+/* This page uses reviewBatchSummary, a horizontal row component, for grid cards.
+   Override the row layout here only: vertical titles were caused by flex shrinking. */
+.acceptanceReadable { min-width: 0; }
+.acceptanceReadable .masterGovernanceGrid,
+.acceptanceReadable .masterChildShellGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem;
+  align-items: stretch;
+}
+.acceptanceReadable .masterGovernanceGrid > .reviewBatchSummary,
+.acceptanceReadable .masterChildShellGrid > .reviewBatchSummary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: .65rem;
+  min-width: 0;
+  width: 100%;
+  padding: 1.25rem;
+  text-align: left;
+}
+.acceptanceReadable .masterGovernanceGrid h3,
+.acceptanceReadable .masterChildShellGrid h3 {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  font-size: clamp(1rem,1.5vw,1.15rem);
+  line-height: 1.4;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+.acceptanceReadable .masterGovernanceGrid p,
+.acceptanceReadable .masterChildShellGrid p {
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+.acceptanceReadable .reviewQueue { min-width: 0; }
+@media (max-width: 680px) {
+  .acceptanceReadable .masterGovernanceGrid,
+  .acceptanceReadable .masterChildShellGrid {
+    grid-template-columns: minmax(0,1fr);
+  }
+}
