@@ -47,6 +47,7 @@ export default async function Page(){
    <p className="b449-muted">Read-only, latest {r.sourceLimit} receipts in 14 days. {r.sourceWindowPotentiallyTruncated?"Source row limit reached: earlier evidence may be missing.":"No source-limit indication."} Recorded weather is not a live forecast. Nothing here proves permission to work, safety signoff, completed field labour or customer acceptance.</p>
   </section>
   <nav className="b449-links">
+   <Link href="/owner-rosie-booking-parity">Build 468 Rosie booking and capacity parity</Link>
    <Link href="/owner-yw-north-bed-trace">Build 466 North bed change orders</Link>
    <Link href="/owner-seven-source-freshness">Build 462 signed-source freshness</Link>
    <Link href="/owner-evidence-quality">Evidence quality</Link>
