@@ -61,7 +61,7 @@ export function build466NorthBedTrace(input:readonly Build466Event[],now=new Dat
  }
  const journeys=[...groups].map(([key,events])=>{
   const byStage=new Map<string,Build466Event>();
-  for(const e of [...events].sort(compare)){
+  for(const e of [...events].sort((a,b)=>Date.parse(a.observedAt)-Date.parse(b.observedAt)||a.eventId.localeCompare(b.eventId))){
    const stage=stages[e.eventType];
    const existing=byStage.get(stage);
    if(existing&&compare(e,existing)<0){lateVersionsIgnored++;continue;}
