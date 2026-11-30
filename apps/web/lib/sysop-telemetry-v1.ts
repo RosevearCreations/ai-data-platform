@@ -23,12 +23,21 @@ type Pin={publicKeyPem:string;fingerprint:string;expectedCommit:string};
 function pins():Record<string,Pin>{
  try{return JSON.parse(process.env.ROSEVEAR_SYSOP_TELEMETRY_PINS_JSON??"{}") as Record<string,Pin>;}catch{return {};}
 }
-function expectedCommitMatches(appId:string,pinExpected:string,sourceCommit:string){
+export function expectedCommitMatches(appId:string,pinExpected:string,sourceCommit:string,env:Record<string,string|undefined>=process.env){
  if(appId==="ai-data-platform"&&pinExpected==="SELF_VERCEL_GIT_COMMIT_SHA"){
-  const deployed=process.env.VERCEL_GIT_COMMIT_SHA??process.env.GITHUB_SHA??"";
+  const deployed=env.VERCEL_GIT_COMMIT_SHA??env.GITHUB_SHA??"";
   return /^[a-f0-9]{40}$/.test(deployed)&&sourceCommit===deployed;
  }
- return sourceCommit===pinExpected;
+ // Two existing, source-owned Vercel signers may advance with an exact owner-reviewed
+ // production SHA. The historical Ed25519 PUBLIC pin and signature remain mandatory.
+ // No wildcard ref, preview bypass, other peer, missing SHA or remote mutation.
+ const releaseKey=appId==="icamp"?"ROSEVEAR_SYSOP_EXPECTED_COMMIT_ICAMP":
+  appId==="yw"?"ROSEVEAR_SYSOP_EXPECTED_COMMIT_YW":null;
+ if(releaseKey&&env.VERCEL_ENV==="production"&&env[releaseKey]!==undefined){
+  const expected=env[releaseKey]??"";
+  return /^[a-f0-9]{40}$/.test(expected)&&sourceCommit===expected;
+ }
+ return /^[a-f0-9]{40}$/.test(pinExpected)&&sourceCommit===pinExpected;
 }
 export function verifySysopTelemetryEnvelope(envelope:Envelope,nowMs=Date.now(),options:{expectedChallenge?:string|null}={}){
  if(!envelope||!exact(envelope,["payload","signature"])||!/^[a-f0-9]{128}$/.test(envelope.signature))throw new Error("build423_telemetry_envelope_invalid");
