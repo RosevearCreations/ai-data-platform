@@ -1,0 +1,45 @@
+/* Layout-only correction: never alter webhook registration or authentication logic. */
+.webhookReadable { min-width: 0; }
+.webhookReadable .formGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem 1.25rem;
+  align-items: start;
+}
+.webhookReadable .formGrid > label {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  width: 100%;
+  gap: .45rem;
+  line-height: 1.45;
+  font-weight: 650;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.webhookReadable .formGrid input,
+.webhookReadable .formGrid select,
+.webhookReadable .formGrid textarea {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: .65rem .75rem;
+  border: 1px solid rgba(181,201,229,.4);
+  border-radius: .6rem;
+  color: #eff5ff;
+  background: #071625;
+}
+.webhookReadable .formGrid :is(input,select,textarea):focus-visible {
+  outline: 3px solid #a989ff;
+  outline-offset: 2px;
+}
+.webhookReadable .formGrid input::placeholder { color: #9aaec7; opacity: 1; }
+.webhookReadable .card { min-width: 0; }
+.webhookReadable .card .heroActions { margin-top: 1.25rem; }
+.webhookReadable .commandMetrics { grid-template-columns: repeat(auto-fit,minmax(min(100%,11rem),1fr)); }
+.webhookReadable .commandMetrics article { min-width:0; }
+@media (max-width: 680px) {
+  .webhookReadable .formGrid { grid-template-columns: minmax(0,1fr); }
+}
