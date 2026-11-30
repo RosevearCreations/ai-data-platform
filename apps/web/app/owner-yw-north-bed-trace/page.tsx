@@ -16,8 +16,8 @@ export default async function Page(){
   <p className="b449-lead">Read-only Master view of already-authenticated Yard Workers webhook receipts. This is not a Yard Workers work-order editor and does not authorize field work, customer approval or billing.</p>
   <div className="b449-grid">
    <article className="b449-card"><h2>Observed change orders</h2><strong className="b449-value">{r.journeyCount}</strong></article>
-   <article className="b449-card"><h2>Reported stages present</h2><strong className="b449-value">{r.sourceReportedComplete}/{r.denominator}</strong><p>Source reports only, not independent acceptance</p></article>
-   <article className="b449-card"><h2>Missing or incomplete</h2><strong className="b449-value">{r.missingJourneys}</strong></article>
+   <article className="b449-card"><h2>Reported stages present</h2><strong className="b449-value">{r.denominator?String(r.sourceReportedComplete)+"/"+String(r.denominator):"Not observed"}</strong><p>Source reports only, not independent acceptance</p></article>
+   <article className="b449-card"><h2>Missing or incomplete</h2><strong className="b449-value">{r.denominator?r.missingJourneys:"Not observed"}</strong></article>
    <article className="b449-card"><h2>Duplicate IDs suppressed</h2><strong className="b449-value">{r.duplicatesSuppressed}</strong><p>Conflicting IDs: {r.conflictingEventIds}</p></article>
   </div>
   <section className="b449-section"><h2>Production observation</h2>
