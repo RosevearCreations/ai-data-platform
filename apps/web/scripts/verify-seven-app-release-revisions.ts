@@ -32,7 +32,7 @@ for(const token of ["createPublicKey(pin.publicKeyPem)","pin.fingerprint","verif
   "p.authorizesAction!==false","MAX_AGE_MS"])
  assert.ok(receiver.includes(token),"receiver retained "+token);
 const prod=readFileSync(new URL("./verify-production-three-signed-sources.ts",import.meta.url),"utf8");
-assert.ok(prod.includes('VERCEL_ENV==="production"'));
+assert.ok(prod.includes('VERCEL_ENV!=="production"'));
 assert.ok(prod.includes("runBuild431ProductionAcceptance()"));
 assert.ok(prod.includes("activeRequired"));
 console.log("Signed source release SHA allowlist, crypto custody and production three-source acceptance test: PASS");
