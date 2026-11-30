@@ -144,19 +144,25 @@ export function build467FieldWeatherBoundary(input:readonly Build467Event[],now=
    const prior=holds.filter(h=>order(h,release)<0).at(-1);
    const priorDecision=decisions.filter(d=>order(d,release)<0).at(-1);
    const priorObservation=observations.filter(o=>order(o,release)<0).at(-1);
+   const observationAgeMs=priorObservation?
+    Date.parse(release.occurredAt)-Date.parse(priorObservation.occurredAt):NaN;
    return !!release.evidenceRef&&!!prior&&!!priorDecision&&!!priorObservation&&
     !!priorDecision.evidenceRef&&!!priorObservation.evidenceRef&&
     ["workable","caution"].includes(priorDecision.decisionCode??"")&&
     order(priorDecision,priorObservation)>0&&
-    Date.parse(release.occurredAt)-Date.parse(priorObservation.occurredAt)<=24*60*60000;
+    Number.isFinite(observationAgeMs)&&observationAgeMs>=0&&observationAgeMs<=24*60*60000;
   };
   let unsafeAttemptReports=0;
   for(const attempt of attempts){
    const priorHold=holds.filter(h=>order(h,attempt)<0).at(-1);
-   if(!priorHold)continue;
-   const clear=releases.some(release=>order(release,priorHold)>0&&
+   const lastWeatherBeforeAttempt=decisions.filter(d=>order(d,attempt)<0).at(-1);
+   const currentWeatherBlocked=!!lastWeatherBeforeAttempt&&
+    ["postpone","reschedule","blocked"].includes(lastWeatherBeforeAttempt.decisionCode??"");
+   const clear=!!priorHold&&releases.some(release=>order(release,priorHold)>0&&
     order(release,attempt)<0&&releaseWithEvidence(release));
-   if(!clear)unsafeAttemptReports++;
+   // A later blocked supervisor weather decision re-imposes the no-work boundary
+   // even if a previously recorded release had a valid source reference.
+   if(currentWeatherBlocked||(priorHold&&!clear))unsafeAttemptReports++;
   }
   const lastRelease=releases.at(-1)??null;
   let noWorkState="NO_NO_WORK_HOLD_EVIDENCE";
