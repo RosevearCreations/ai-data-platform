@@ -52,9 +52,15 @@ export function diagnoseBuild451SourceEnvelope(
   // The cryptographic signature is now valid for the currently pinned key.
   // This still does not prove the release commit was approved or the event was admitted.
   const commit=String(payload.sourceCommit??"");
-  const expected=pin.expectedCommit==="SELF_VERCEL_GIT_COMMIT_SHA"&&expectedAppId==="ai-data-platform"
-   ?(process.env.VERCEL_GIT_COMMIT_SHA??process.env.GITHUB_SHA??""):pin.expectedCommit;
-  if(!/^[a-f0-9]{40}$/.test(commit)||expected!==commit)return result("VERIFIED_SIGNATURE_COMMIT_DRIFT",true);
+  const releaseKey=expectedAppId==="icamp"?"ROSEVEAR_SYSOP_EXPECTED_COMMIT_ICAMP":
+   expectedAppId==="yw"?"ROSEVEAR_SYSOP_EXPECTED_COMMIT_YW":null;
+  const reviewed=releaseKey&&process.env.VERCEL_ENV==="production"
+   ?process.env[releaseKey]:undefined;
+  const expected=reviewed!==undefined?reviewed:
+   pin.expectedCommit==="SELF_VERCEL_GIT_COMMIT_SHA"&&expectedAppId==="ai-data-platform"
+    ?(process.env.VERCEL_GIT_COMMIT_SHA??process.env.GITHUB_SHA??""):pin.expectedCommit;
+  if(!/^[a-f0-9]{40}$/.test(commit)||!/^[a-f0-9]{40}$/.test(expected)||expected!==commit)
+   return result("VERIFIED_SIGNATURE_COMMIT_DRIFT",true);
   const issued=payload.issuedAtMs,expires=payload.expiresAtMs,seen=(payload.sysop as Record<string,unknown>|undefined)?.observedAtMs;
   const ageOk=Number.isSafeInteger(issued)&&Number.isSafeInteger(expires)&&Number.isSafeInteger(seen)
    &&Number(issued)<=nowMs+2000&&nowMs-Number(issued)<=90000&&Number(expires)>nowMs
