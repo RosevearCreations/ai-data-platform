@@ -41,6 +41,6 @@ export default async function Page(){
    <p>Independent zero-duplicate-charge and offline reconnect evidence: NOT VERIFIED</p>
   </section>
   <p className="b449-muted">Source data window: latest 14 days, bounded 1,000 webhook receipts. Master does not post folio lines, issue payments, edit reservations, actuate campsite maps or resolve staff work orders. iCamp remains the authoritative source.</p>
-  <nav className="b449-links"><Link href="/owner-site12-trace">Original Build 452 Site 12 trace</Link><Link href="/owner-intake-readiness">Master intake source health</Link><Link href="/owner-seven-source-freshness">Signed-source freshness</Link></nav>
+  <nav className="b449-links"><Link href="/owner-yw-north-bed-trace">Build 466 Yard Workers North bed trace</Link><Link href="/owner-site12-trace">Original Build 452 Site 12 trace</Link><Link href="/owner-intake-readiness">Master intake source health</Link><Link href="/owner-seven-source-freshness">Signed-source freshness</Link></nav>
  </main>;
 }
