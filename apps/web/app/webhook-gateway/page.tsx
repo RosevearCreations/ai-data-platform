@@ -6,6 +6,7 @@ import { listWebhookGatewayForUser } from "@/lib/webhook-gateway-database";
 
 import { HelpInfo } from "../help/HelpInfo";
 import { WebhookGatewayCenter } from "./WebhookGatewayCenter";
+import "./webhook-readable.css";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +41,7 @@ export default async function WebhookGatewayPage() {
   );
 
   return (
-    <main className="shell opsCommandScreen opsCommandScreen--it">
+    <main className="shell webhookReadable opsCommandScreen opsCommandScreen--it">
       <section className="hero">
         <HelpInfo topic="integration-delivery" />
         <p className="eyebrow">
