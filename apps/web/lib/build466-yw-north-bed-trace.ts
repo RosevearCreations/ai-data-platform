@@ -41,7 +41,7 @@ export function build466NorthBedTrace(input:readonly Build466Event[],now=new Dat
   if(e.sourceApplicationId!=="yard-workers"||!validId(e.tenantId)||
    !validId(e.companyId)||!validId(e.siteId)||!validId(e.zoneId)||
    !validId(e.workOrderId)||!validId(e.changeOrderId)||!validId(e.eventId)||
-   !validId(e.sourceReceiptId)||e.zoneName.trim().toLowerCase()!=="north bed"||
+   !validId(e.sourceReceiptId)||typeof e.zoneName!=="string"||e.zoneName.trim().toLowerCase()!=="north bed"||
    !Object.prototype.hasOwnProperty.call(stages,e.eventType)||
    e.purpose!=="OPERATIONS_SUMMARY"||
    !Number.isSafeInteger(e.sourceVersion)||e.sourceVersion<1||
