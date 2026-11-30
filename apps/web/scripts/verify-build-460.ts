@@ -5,7 +5,7 @@ const base={source_app:"ICAMP",journey_key:"SITE12_REPAIR",role_name:"GUEST",
  device_class:"MOBILE",device_mode:"EMULATED",verification_state:"OWNER_REPORTED_NOT_INDEPENDENTLY_VERIFIED"};
 const old="a".repeat(40),current="b".repeat(40);
 const rows=[
- ...Array.from({length:3},(_,i)=>({...base,release_sha:old,observed_outcome:"DEMONSTRATED",observed_at:"2026-11-27T12:00:00Z"})),
+ ...Array.from({length:3},()=>({...base,release_sha:old,observed_outcome:"DEMONSTRATED",observed_at:"2026-11-27T12:00:00Z"})),
  ...Array.from({length:3},(_,i)=>({...base,release_sha:current,observed_outcome:i===0?"DEMONSTRATED":"FAILED",observed_at:"2026-11-28T12:00:00Z"}))
 ];
 const r=assessBuild460(rows);
