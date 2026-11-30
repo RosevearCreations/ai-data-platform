@@ -11,6 +11,7 @@ if (!["promotion", "legacy"].includes(suite)) {
 const suites = {
   promotion: [
     ["pnpm", ["typecheck"], "workspace typecheck"],
+    ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-468.ts"], "Build 468 Rosie booking-path parity, last-slot contention and no false settlement checks"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-467.ts"], "Build 467 field offline replay, weather delay and no-work safety boundary tests"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-466.ts"], "Build 466 YW North bed original signed change-order trace and acceptance holds"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-operator-page-readability.ts"], "Webhook form and acceptance grid scoped readability checks"],
