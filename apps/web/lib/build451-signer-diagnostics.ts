@@ -30,7 +30,7 @@ function result(code:Build451Code,verified=false):Build451Diagnosis{
  return {code,cryptographicSignatureVerified:verified,authorizesAction:false};
 }
 export function diagnoseBuild451SourceEnvelope(
- envelope:unknown,expectedAppId:string,nowMs=Date.now(),trustPins:Record<string,Build451Pin>=envPins()
+ envelope:unknown,expectedAppId:string,nowMs=Date.now(),trustPins?:Record<string,Build451Pin>
 ):Build451Diagnosis{
  try{
   if(!envelope||typeof envelope!=="object"||Array.isArray(envelope))return result("UNTRUSTED_SIGNATURE_OR_KEY");
@@ -38,7 +38,7 @@ export function diagnoseBuild451SourceEnvelope(
   if(!p||typeof p!=="object"||Array.isArray(p))return result("UNTRUSTED_SIGNATURE_OR_KEY");
   const payload=p as Record<string,unknown>;
   if(payload.appId!==expectedAppId)return result("SOURCE_IDENTITY_MISMATCH");
-  const pin=trustPins[expectedAppId];
+  const pin=(trustPins??envPins())[expectedAppId];
   if(!pin||typeof pin.publicKeyPem!=="string"||typeof pin.fingerprint!=="string"||typeof pin.expectedCommit!=="string")
    return result("NO_TRUSTED_SOURCE_PIN");
   if(typeof obj.signature!=="string"||!/^[a-f0-9]{128}$/.test(obj.signature))
@@ -54,7 +54,9 @@ export function diagnoseBuild451SourceEnvelope(
   const commit=String(payload.sourceCommit??"");
   const releaseKey=expectedAppId==="icamp"?"ROSEVEAR_SYSOP_EXPECTED_COMMIT_ICAMP":
    expectedAppId==="yw"?"ROSEVEAR_SYSOP_EXPECTED_COMMIT_YW":null;
-  const reviewed=releaseKey&&process.env.VERCEL_ENV==="production"
+  // A caller-supplied trust pin is an isolated deterministic test fixture:
+  // production overrides apply only to live server-owned environment pins.
+  const reviewed=trustPins===undefined&&releaseKey&&process.env.VERCEL_ENV==="production"
    ?process.env[releaseKey]:undefined;
   const expected=reviewed!==undefined?reviewed:
    pin.expectedCommit==="SELF_VERCEL_GIT_COMMIT_SHA"&&expectedAppId==="ai-data-platform"
