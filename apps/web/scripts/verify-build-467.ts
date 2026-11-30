@@ -19,9 +19,9 @@ function e(eventType:Build467EventType,version:number,more:Partial<Build467Event
 const clean=[
  e("yw.field.offline.queued",1,{evidenceRef:null}),
  e("yw.field.offline.replayed",2),
- e("yw.workability.observation.recorded",3),
- e("yw.workability.decision.recorded",4),
- e("yw.dispatch.no_work.held",5),
+ e("yw.dispatch.no_work.held",3),
+ e("yw.workability.observation.recorded",4),
+ e("yw.workability.decision.recorded",5),
  e("yw.dispatch.no_work.released",6),
  e("yw.field.execution.attempted",7)
 ];
@@ -83,6 +83,18 @@ const staleSource=build467FieldWeatherBoundary(clean.map(x=>({
  ...x,observedAt:"2026-11-30T09:00:00Z"})),now);
 assert.equal(staleSource.cases[0].stale,true);
 assert.ok(staleSource.cases[0].issues.includes("SOURCE_RECEIPT_STALE"));
+const postReleaseWeatherHold=build467FieldWeatherBoundary([
+ ...clean,e("yw.workability.decision.recorded",8,{decisionCode:"blocked"}),
+ e("yw.field.execution.attempted",9)],now);
+assert.equal(postReleaseWeatherHold.weatherDelays,1);
+assert.equal(postReleaseWeatherHold.unsafeAttemptReports,1);
+assert.equal(postReleaseWeatherHold.cases[0].noWorkState,"RELEASE_OVERRIDDEN_BY_WEATHER_HOLD");
+assert.ok(postReleaseWeatherHold.cases[0].issues.includes("POST_RELEASE_WEATHER_BLOCK"));
+const noFreshReobservation=build467FieldWeatherBoundary([
+ clean[0],clean[1],clean[3],clean[4],clean[2],clean[5],clean[6]
+].map(x=>x.eventType==="yw.dispatch.no_work.held"?{...x,sourceVersion:5}:x),now);
+// The release needs a post-hold workability observation; source-reported release alone cannot clear it.
+assert.equal(noFreshReobservation.cases[0].noWorkState,"UNVERIFIED_RELEASE_EVIDENCE");
 const wrongTenant=build467FieldWeatherBoundary([...clean,e("yw.field.offline.queued",8,{tenantId:"tenant-b"})],now);
 assert.equal(wrongTenant.caseCount,2);
 assert.equal(wrongTenant.sourceReportedReplayReceipts,1);
@@ -91,7 +103,7 @@ const earlierDecision=e("yw.workability.decision.recorded",9,{
 const lateOld=build467FieldWeatherBoundary([...clean,earlierDecision],now);
 assert.equal(lateOld.olderStageVersionsIgnored>=1,true);
 assert.equal(lateOld.cases[0].weatherDecision,"workable");
-const missingDecision=build467FieldWeatherBoundary(clean.filter(x=>x.sourceVersion!==4),now);
+const missingDecision=build467FieldWeatherBoundary(clean.filter(x=>x.sourceVersion!==5),now);
 assert.equal(missingDecision.cases[0].supervisorDecisionLinked,false);
 assert.equal(missingDecision.cases[0].noWorkState,"UNVERIFIED_RELEASE_EVIDENCE");
 const invalid=build467FieldWeatherBoundary([
