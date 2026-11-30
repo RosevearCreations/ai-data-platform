@@ -43,6 +43,7 @@ export default async function Page(){
    <p className="b449-muted">Read-only 14-day source window; latest {r.sourceLimit} matched receipts. {r.sourceWindowPotentiallyTruncated?"Source limit reached; historical rows may be missing.":"No source-limit indication."} Independent production acceptance remains HOLD until original YW company and customer evidence is checked.</p>
   </section>
   <nav className="b449-links">
+   <Link href="/owner-field-weather-boundary">Build 467 offline replay and weather holds</Link>
    <Link href="/owner-connection-validation">Source connection validation</Link>
    <Link href="/owner-seven-source-freshness">Seven-source freshness</Link>
    <Link href="/owner-evidence-quality">Evidence quality</Link>
