@@ -50,7 +50,11 @@ async function main() {
   ]);
 
   ensure(shell.includes("Operations Command"),"Operations Command shell");
-  ensure(shell.includes('href="/data-library">Front End')&&shell.includes('href="/connectors">I.T.')&&shell.includes('href="/">Management')&&shell.includes('href="/production-learning">Statistical')&&shell.includes('href="/integration-health">System Status'),"five command routes");
+  const navigation=await source("../lib/application-navigation.ts");
+  ensure(shell.includes('<Link href="/integration-health">Live Status</Link>')&&
+    ["/data-library","/connectors","/","/production-learning","/integration-health"]
+      .every(route=>navigation.includes('href: "'+route+'"')),
+    "five historical command destinations remain accessible in current navigation");
   ensure(css.includes("Build 242 — individual Operations Command screens"),"Build 242 visual CSS");
   ensure(frontEnd.includes("opsCommandScreen--frontEnd")&&frontEnd.includes('area="Front End"'),"Front End screen");
   ensure(itPage.includes("opsCommandScreen--it")&&itPage.includes('area="I.T."'),"I.T. screen");
