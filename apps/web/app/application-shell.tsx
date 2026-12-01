@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import type { ApplicationNavigationItem } from "@/lib/application-navigation";
+import { isNavigationPathActive, splitNavigationItems } from "@/lib/build470-navigation";
 
 import { ExperienceTelemetryCollector } from "@/app/ExperienceTelemetryCollector";
 import { InterfacePreferenceController } from "@/app/InterfacePreferenceController";
@@ -39,6 +41,23 @@ function HelpCircle({
     >
       i
     </Link>
+  );
+}
+
+function NavigationItemRow({ item, pathname }: { item: ApplicationNavigationItem; pathname: string }) {
+  const active = isNavigationPathActive(pathname, item.href);
+  return (
+    <div className="applicationNavItemRow">
+      <Link
+        className={active ? "applicationNavLink active" : "applicationNavLink"}
+        href={item.href}
+        aria-current={active ? "page" : undefined}
+      >
+        <strong>{item.label}</strong>
+        <span>{item.description}</span>
+      </Link>
+      <HelpCircle topic={item.helpTopic} label={item.label} />
+    </div>
   );
 }
 
@@ -90,6 +109,8 @@ export function ApplicationShell({ children }: { children: ReactNode }) {
           {APPLICATION_NAVIGATION.map((group) => {
             const groupModule = MODULE_CARDS.find((module) => module.id === group.id) ?? null;
             const hubHref = groupModule ? moduleHubHref(groupModule.id) : null;
+            const { current, historical } = splitNavigationItems(group.items);
+            const activeHistorical = historical.some(item => isNavigationPathActive(pathname, item.href));
             return (
               <details
                 className="applicationNavGroup"
@@ -112,25 +133,19 @@ export function ApplicationShell({ children }: { children: ReactNode }) {
                     </Link>
                   ) : null}
 
-                  {group.items.map((item) => {
-                    const isActive =
-                      item.href === "/"
-                        ? pathname === "/"
-                        : pathname === item.href || pathname.startsWith(item.href + "/");
-                    return (
-                      <div className="applicationNavItemRow" key={item.href}>
-                        <Link
-                          className={isActive ? "applicationNavLink active" : "applicationNavLink"}
-                          href={item.href}
-                          aria-current={isActive ? "page" : undefined}
-                        >
-                          <strong>{item.label}</strong>
-                          <span>{item.description}</span>
-                        </Link>
-                        <HelpCircle topic={item.helpTopic} label={item.label} />
+                  {current.map(item => (
+                    <NavigationItemRow item={item} pathname={pathname} key={item.href} />
+                  ))}
+                  {historical.length ? (
+                    <details className="applicationNavGroup applicationNavArchive" open={activeHistorical}>
+                      <summary>Previous builds and verification ({historical.length})</summary>
+                      <div className="applicationNavItems">
+                        {historical.map(item => (
+                          <NavigationItemRow item={item} pathname={pathname} key={item.href} />
+                        ))}
                       </div>
-                    );
-                  })}
+                    </details>
+                  ) : null}
                 </div>
               </details>
             );
@@ -205,29 +220,20 @@ export function ApplicationShell({ children }: { children: ReactNode }) {
             </nav>
           ) : null}
           <div className="applicationTopbarActions">
-            <Link className={pathname.startsWith("/data-library") ? "opsTopLink active" : "opsTopLink"} href="/data-library">Front End</Link>
-            <Link className={pathname.startsWith("/connectors") ? "opsTopLink active" : "opsTopLink"} href="/connectors">I.T.</Link>
-            <Link className={pathname === "/" ? "opsTopLink active" : "opsTopLink"} href="/">Management</Link>
-            <Link className={pathname.startsWith("/master-sysop") ? "opsTopLink active" : "opsTopLink"} href="/master-sysop">Sysop</Link>
-            <Link className={pathname.startsWith("/comms-complementary-plane") ? "opsTopLink active" : "opsTopLink"} href="/comms-complementary-plane">Comms</Link>
-            <Link className={pathname.startsWith("/cross-application-interaction-trace") ? "opsTopLink active" : "opsTopLink"} href="/cross-application-interaction-trace">Trace</Link>
-            <Link className={pathname.startsWith("/module-health-intelligence") ? "opsTopLink active" : "opsTopLink"} href="/module-health-intelligence">Health</Link>
-            <Link className={pathname.startsWith("/role-device-acceptance") ? "opsTopLink active" : "opsTopLink"} href="/role-device-acceptance">Acceptance</Link>
-            <Link className={pathname.startsWith("/relationship-certification") ? "opsTopLink active" : "opsTopLink"} href="/relationship-certification">Relations</Link>
-            <Link className={pathname.startsWith("/master-security-certification") ? "opsTopLink active" : "opsTopLink"} href="/master-security-certification">Security</Link>
-            <Link className={pathname.startsWith("/source-onboarding-pilot") ? "opsTopLink active" : "opsTopLink"} href="/source-onboarding-pilot">Onboarding</Link>
-            <Link className={pathname.startsWith("/master-production-readiness") ? "opsTopLink active" : "opsTopLink"} href="/master-production-readiness">Readiness</Link>
-            <Link className={pathname.startsWith("/production-learning-viii") ? "opsTopLink active" : "opsTopLink"} href="/production-learning-viii">Learning VIII</Link>
-            <Link className={pathname.startsWith("/attention") ? "opsTopLink active" : "opsTopLink"} href="/attention">Attention</Link>
-            <Link className={pathname.startsWith("/production-learning") ? "opsTopLink active" : "opsTopLink"} href="/production-learning">Statistical</Link>
-            <Link className={pathname.startsWith("/integration-health") ? "opsTopLink active" : "opsTopLink"} href="/integration-health">System Status</Link>
+            <Link href="/master-suite">Master Suite</Link>
+            <Link href="/app-connections">Seven-App Connections</Link>
+            <Link href="/integration-health">Live Status</Link>
+            <Link href="/comms-complementary-plane">Operational ACKs</Link>
+            <Link href="/master-security-certification">Security</Link>
+            <Link href="/attention">Attention</Link>
+            <Link href="/data-library">Data</Link>
             {activeModuleHub ? <Link href={activeModuleHub}>Module hub</Link> : null}
-            <Link className={pathname.startsWith("/search") ? "opsTopLink active" : "opsTopLink"} href="/search">Search</Link>
+            <Link href="/search">Search</Link>
             <OperatorWorkspaceMenu />
             <OperatorCommandPalette />
             <NavigationAssist />
             <NavigationInsights />
-            <Link href="/workflows">Workflow directory</Link>
+            <Link href="/workflows">Workflows</Link>
             <Link href="/help">Help</Link>
             <HelpCircle topic={activeGroup.helpTopic} label={activeGroup.label} />
           </div>
