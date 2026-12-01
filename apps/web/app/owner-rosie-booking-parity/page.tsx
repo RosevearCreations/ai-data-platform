@@ -46,6 +46,7 @@ export default async function Page(){
    <p className="b449-muted">Last 14 days, maximum {r.sourceLimit} receipts. {r.sourceWindowPotentiallyTruncated?"Limit reached: older evidence may be missing.":"No source-limit indication."} No customer names, contact details, VINs or payment credentials are returned.</p>
   </section>
   <nav className="b449-links">
+   <Link href="/owner-rosie-job-handover">Build 469 handover and return-visit evidence</Link>
    <Link href="/owner-field-weather-boundary">Build 467 field and weather evidence</Link>
    <Link href="/owner-evidence-quality">Master evidence quality</Link>
    <Link href="/owner-seven-source-freshness">Signed-source freshness</Link>
