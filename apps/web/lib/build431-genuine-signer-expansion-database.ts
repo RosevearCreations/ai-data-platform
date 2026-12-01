@@ -82,6 +82,15 @@ export async function probeBuild431Source(appId:Build426AppId):Promise<Build431P
   else detail="telemetry_http_"+x.res.status;
  }catch(e){
   const diagnosis=diagnoseBuild451SourceEnvelope(candidateEnvelope,appId);
+  // The observed *signed* SHA is nonsecret diagnostic evidence, not a pin
+  // update or source admission. A mismatch stays HOLD until independently
+  // reconciled against the exact deployed provider revision.
+  if(diagnosis.cryptographicSignatureVerified&&candidateEnvelope&&typeof candidateEnvelope==="object"){
+   const candidate=(candidateEnvelope as {payload?:Record<string,unknown>}).payload;
+   if(typeof candidate?.sourceCommit==="string"&&/^[a-f0-9]{40}$/.test(candidate.sourceCommit))
+    sourceCommit=candidate.sourceCommit;
+   if(candidate?.protocolVersion==="1.2")protocolVersion="1.2";
+  }
   detail=diagnosis.cryptographicSignatureVerified&&diagnosis.code!=="SIGNED_CANDIDATE_PENDING_FULL_ADMISSION"
    ?diagnosis.code:(e instanceof Error?e.message:"build431_probe_failed");
  }
