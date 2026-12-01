@@ -52,8 +52,13 @@ export function diagnoseBuild451SourceEnvelope(
   // The cryptographic signature is now valid for the currently pinned key.
   // This still does not prove the release commit was approved or the event was admitted.
   const commit=String(payload.sourceCommit??"");
-  const releaseKey=expectedAppId==="icamp"?"ROSEVEAR_SYSOP_EXPECTED_COMMIT_ICAMP":
-   expectedAppId==="yw"?"ROSEVEAR_SYSOP_EXPECTED_COMMIT_YW":null;
+  const releaseKey: string|null=({
+   icamp:"ROSEVEAR_SYSOP_EXPECTED_COMMIT_ICAMP",
+   yw:"ROSEVEAR_SYSOP_EXPECTED_COMMIT_YW",
+   "rosevear-comms-hub":"ROSEVEAR_SYSOP_EXPECTED_COMMIT_COMMS",
+   devilndove:"ROSEVEAR_SYSOP_EXPECTED_COMMIT_DEVIL",
+   rosiedazzlers:"ROSEVEAR_SYSOP_EXPECTED_COMMIT_ROSIE"
+  } as Record<string,string>)[expectedAppId]??null;
   // A caller-supplied trust pin is an isolated deterministic test fixture:
   // production overrides apply only to live server-owned environment pins.
   const reviewed=trustPins===undefined&&releaseKey&&process.env.VERCEL_ENV==="production"
