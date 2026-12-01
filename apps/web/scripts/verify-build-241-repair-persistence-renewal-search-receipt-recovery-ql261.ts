@@ -43,7 +43,10 @@ async function main() {
   ]);
 
   ensure(shell.includes("Operations Command"),"Operations Command shell");
-  for (const token of ["Front End","I.T.","Management","Statistical","System Status"]) ensure(shell.includes(token),"shell nav "+token);
+  const navigation=await source("../lib/application-navigation.ts");
+  ensure(shell.includes('<Link href="/integration-health">Live Status</Link>'),"current live status link");
+  for (const route of ["/data-library","/connectors","/","/production-learning","/integration-health"])
+    ensure(navigation.includes('href: "'+route+'"'),"preserved original command destination "+route);
   ensure(css.includes("Build 241 — Operations Command visual system"),"visual system CSS");
   ensure(css.includes("--ops-violet") && css.includes("--ops-blue") && css.includes("--ops-gold"),"visual tokens");
   ensure(theme.includes("Operations Command"),"theme label");
