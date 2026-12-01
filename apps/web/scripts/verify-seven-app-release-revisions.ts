@@ -8,6 +8,23 @@ assert.equal(expectedCommitMatches("yw",previous,current,env),true);
 assert.equal(expectedCommitMatches("icamp",previous,previous,env),false);
 assert.equal(expectedCommitMatches("yw",previous,other,env),false);
 assert.equal(expectedCommitMatches("rosiedazzlers",previous,current,env),false);
+// Cloudflare release pins may be refreshed only with exact owner-reviewed
+// deployed production SHAs. A valid signature and original key pin remain required.
+const cloudEnv={...env,
+ ROSEVEAR_SYSOP_EXPECTED_COMMIT_COMMS:current,
+ ROSEVEAR_SYSOP_EXPECTED_COMMIT_DEVIL:current,
+ ROSEVEAR_SYSOP_EXPECTED_COMMIT_ROSIE:current};
+for(const app of ["rosevear-comms-hub","devilndove","rosiedazzlers"]){
+ assert.equal(expectedCommitMatches(app,previous,current,cloudEnv),true,app);
+ assert.equal(expectedCommitMatches(app,previous,previous,cloudEnv),false,app+" old SHA rejected");
+ assert.equal(expectedCommitMatches(app,previous,other,cloudEnv),false,app+" wrong SHA rejected");
+ assert.equal(expectedCommitMatches(app,previous,current,{...cloudEnv,VERCEL_ENV:"preview"}),false,app+" preview denial");
+ assert.equal(expectedCommitMatches(app,previous,previous,{...cloudEnv,VERCEL_ENV:"preview"}),true,app+" old pinned preview");
+}
+for(const key of ["ROSEVEAR_SYSOP_EXPECTED_COMMIT_COMMS","ROSEVEAR_SYSOP_EXPECTED_COMMIT_DEVIL","ROSEVEAR_SYSOP_EXPECTED_COMMIT_ROSIE"]){
+ assert.equal(expectedCommitMatches(key.endsWith("COMMS")?"rosevear-comms-hub":key.endsWith("DEVIL")?"devilndove":"rosiedazzlers",previous,current,{...cloudEnv,[key]:"main"}),false,"symbolic ref denied");
+}
+
 assert.equal(expectedCommitMatches("devilndove",previous,current,env),false);
 assert.equal(expectedCommitMatches("rosevear-comms-hub",previous,current,env),false);
 assert.equal(expectedCommitMatches("icamp",previous,current,{...env,VERCEL_ENV:"preview"}),false);
