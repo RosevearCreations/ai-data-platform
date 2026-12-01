@@ -41,3 +41,28 @@ export async function readBuild435Dashboard(userId:string){
   return {schema:BUILD_435_SCHEMA,build:435,capturedAt:new Date().toISOString(),summary:summarizeBuild435(r.rows),rows};
  });
 }
+
+/** Build 471: read-only signed source version observations, independent of old closure history. */
+type Build471Receipt={app_id:string;receipt_id:string;source_commit:string;recorded_at:Date;expires_at:Date;source_signature_verified:boolean;source_commit_verified:boolean;challenge_verified:boolean;anti_replay_verified:boolean;privacy_boundary_verified:boolean;independent_signer_pin_verified:boolean;transport_verified:boolean;};
+export async function readBuild471LiveSignedSources(userId:string){
+ await withUserDatabase(userId,async client=>{
+  const role=(await client.query<{role:string|null}>("select app.current_master_sysop_role() as role")).rows[0]?.role??null;
+  if(!["owner","operator"].includes(role??""))throw new Error("build471_operator_required");
+ });
+ return withProtectedDatabase(async client=>{
+  const r=await client.query<Build471Receipt>(
+   "select distinct on (app_id) app_id,receipt_id,source_commit,recorded_at,expires_at,"+
+   "source_signature_verified,source_commit_verified,challenge_verified,anti_replay_verified,"+
+   "privacy_boundary_verified,independent_signer_pin_verified,transport_verified "+
+   "from app.master_build423_sysop_telemetry_receipts "+
+   "where protocol_version='1.2' order by app_id,recorded_at desc");
+  const now=Date.now();
+  const rows=r.rows.map(x=>({
+   appId:x.app_id,receiptId:x.receipt_id,sourceCommit:x.source_commit,
+   recordedAt:x.recorded_at.toISOString(),expiresAt:x.expires_at.toISOString(),
+   signedVerified:Boolean(x.source_signature_verified&&x.source_commit_verified&&x.challenge_verified&&x.anti_replay_verified&&x.privacy_boundary_verified&&x.independent_signer_pin_verified),
+   challengeWindowActive:x.expires_at.getTime()>now,transportVerified:x.transport_verified===true
+  }));
+  return {checkedAt:new Date(now).toISOString(),rows};
+ });
+}
