@@ -330,7 +330,7 @@ assert.ok(css.includes("@media (max-width: 700px)"));
 
 const shell = source("app/application-shell.tsx");
 const navigation = source("lib/application-navigation.ts");
-assert.ok(shell.includes('href="/master-sysop"'));
+assert.ok(shell.includes("<NavigationItemRow") && navigation.includes('href: "/master-sysop"'));
 assert.ok(
   navigation.includes('href: "/master-sysop"')
 );

@@ -221,7 +221,7 @@ const tools = source("lib/module-operator-tools.ts");
 assert.ok(tools.includes('"/source-onboarding-pilot"'));
 
 const shell = source("app/application-shell.tsx");
-assert.ok(shell.includes('href="/source-onboarding-pilot"'));
+assert.ok(shell.includes("<NavigationItemRow") && navigation.includes('href: "/source-onboarding-pilot"'));
 
 const commandCenter = source("app/master-shell-command-center/page.tsx");
 assert.ok(commandCenter.includes('href="/source-onboarding-pilot"'));

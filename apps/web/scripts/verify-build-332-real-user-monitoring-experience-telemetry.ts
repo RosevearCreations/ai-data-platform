@@ -97,12 +97,10 @@ assert.ok(page.includes("Current I.T. truth model"));
 
 const shell = source("app/application-shell.tsx");
 assert.ok(shell.includes("<ExperienceTelemetryCollector />"));
-assert.ok(
-  shell.includes(
-    'pathname.startsWith("/integration-health") ? "opsTopLink active"'
-  )
-);
-assert.ok(shell.includes('href="/integration-health">System Status</Link>'));
+// Build 470 promotes live connection status under a concise primary Master link.
+// Keep the real link and route, not a build-332-specific CSS class or display label.
+assert.ok(shell.includes('<Link href="/integration-health">Live Status</Link>'));
+assert.ok(source("lib/application-navigation.ts").includes('href: "/integration-health"'));
 
 const navigation = source("lib/application-navigation.ts");
 assert.equal(count(navigation, 'href: "/experience-telemetry"'), 1);

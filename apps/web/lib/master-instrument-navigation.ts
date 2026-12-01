@@ -15,7 +15,7 @@ export const MASTER_INSTRUMENT_MODULES = [
     label: "Data & Intelligence",
     displayName: "AI Data Platform",
     href: "/master-shell-command-center",
-    role: "Server Shell data, evidence, analytics, validation and readiness coordination",
+    role: "Primary coordination master for data, analytics, source evidence, seven-application readiness and release status; never grants Comms delivery or local device authority",
     authorityBoundary: "Does not inherit message authority or local host authority",
     serverShellId: SERVER_SHELL_ID,
     independentlyDisableable: true,
