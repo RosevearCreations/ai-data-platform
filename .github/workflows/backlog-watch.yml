@@ -1,0 +1,76 @@
+name: AIDP Backlog Movement Watch
+
+on:
+  schedule:
+    # 01:15 and 07:15 EST, plus daytime checks. GitHub schedule can be delayed.
+    - cron: "15 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: write
+
+jobs:
+  detect-stall:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check actual backlog PR progress without bypassing release gates
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const {owner, repo} = context.repo;
+            const {data:pulls} = await github.rest.pulls.list({
+              owner, repo, state: 'all', sort: 'updated', direction: 'desc', per_page: 100
+            });
+            const isBuild = p => /^Build\s+\d+\b/i.test(p.title);
+            const builds = pulls.filter(isBuild);
+            const active = builds.filter(p => p.state === 'open' && !p.draft);
+            const merged = builds.filter(p => p.merged_at)
+              .sort((a,b) => Date.parse(b.merged_at) - Date.parse(a.merged_at));
+            const latest = merged[0] ?? null;
+            const staleMs = 12 * 60 * 60 * 1000;
+            const age = v => v ? Date.now() - Date.parse(v) : Infinity;
+            const stale = active.length
+              ? active.every(p => age(p.updated_at) > staleMs)
+              : age(latest?.merged_at) > staleMs;
+            const title = 'AIDP BACKLOG WATCH — feature queue stalled';
+            const list = await github.paginate(github.rest.issues.listForRepo, {
+              owner, repo, state: 'open', per_page: 100
+            });
+            const existing = list.find(i => !i.pull_request && i.title === title);
+            const reason = active.length
+              ? 'All open non-draft feature build PRs are over 12 hours without updates.'
+              : 'No non-draft feature build PR is open and no Build-numbered PR merged within 12 hours.';
+            const lines = [
+              'This automated watcher detects **lack of build movement**, not a failed production release.',
+              '',
+              '- Cause: ' + reason,
+              '- Open build PRs: ' + (active.map(p => '#' + p.number).join(', ') || 'none'),
+              '- Latest merged numbered build: ' + (latest ? '#' + latest.number + ' at ' + latest.merged_at : 'not found'),
+              '- Observed at: ' + new Date().toISOString(),
+              '',
+              'Engineering next action: inspect protected CI, isolated dev/main parity,',
+              'and current exact production deployment; advance the next approved build,',
+              'but never manufacture receipts, bypass tenant boundaries, or auto-merge failing CI.',
+              'Priority 1 cross-application business-event ACK may remain independently open.'
+            ];
+            await core.summary.addHeading('AIDP backlog movement', 2)
+              .addRaw(lines.join('\n') + '\n').write();
+            if (stale && !existing) {
+              const created = await github.rest.issues.create({
+                owner, repo, title, body: lines.join('\n')
+              });
+              core.notice('Backlog stall issue created: #' + created.data.number);
+            } else if (!stale && existing) {
+              await github.rest.issues.createComment({
+                owner, repo, issue_number: existing.number,
+                body: 'Backlog movement resumed: a numbered feature build PR is active/recent, or a fresh numbered build merged. Closing this watchdog issue. Exact production GREEN remains a separate verification.'
+              });
+              await github.rest.issues.update({
+                owner, repo, issue_number: existing.number, state: 'closed'
+              });
+              core.notice('Backlog issue #' + existing.number + ' closed after movement resumed.');
+            } else {
+              core.info(stale ? 'Existing backlog stall issue remains open.' : 'Backlog moving; no alert.');
+            }
