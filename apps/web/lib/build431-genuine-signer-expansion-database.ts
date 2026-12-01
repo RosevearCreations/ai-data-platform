@@ -6,7 +6,7 @@ import {admitSysopTelemetryEnvelope,buildLocalAIDPTelemetryEnvelope} from "./sys
 import {diagnoseBuild451SourceEnvelope} from "./build451-signer-diagnostics";
 import {BUILD_405_APPLICATION_IDS} from "./master-assurance-renewal-security-comms-recertification";
 import {BUILD_426_TELEMETRY_PATH,build426Origin,build426Token,type Build426AppId} from "./master-seven-source-live-enrollment";
-import {BUILD_431_PROVIDER_MATRIX,BUILD_431_REQUIRED_SIGNED_SOURCES,build431Coverage,build431SourceState} from "./master-build431-genuine-signer-expansion";
+import {BUILD_431_PROVIDER_MATRIX,BUILD_431_REQUIRED_SIGNED_SOURCES,build431Coverage,build431SourceState,build431MayAttemptSignedAdmission} from "./master-build431-genuine-signer-expansion";
 
 type Mode="OPERATOR"|"CRON"|"PRODUCTION_BUILD";
 export type Build431Probe={
@@ -55,7 +55,14 @@ export async function probeBuild431Source(appId:Build426AppId):Promise<Build431P
   const raw=await x.res.text();if(Buffer.byteLength(raw,"utf8")>20000)throw new Error("build431_telemetry_response_too_large");
   let body:unknown=null;try{body=JSON.parse(raw);}catch{}
   candidateEnvelope=body;
-  if(x.res.status===200&&token&&body&&typeof body==="object"){
+  // A Cloudflare public aggregate signer needs no bearer read token; its
+  // pinned Ed25519 identity, exact deployment SHA, fresh challenge and
+  // anti-replay insertion remain mandatory in admitSysopTelemetryEnvelope.
+  // Never admit another app's envelope at this requested source origin.
+  const claimedAppId=body&&typeof body==="object"&&!Array.isArray(body)
+    ?(body as {payload?:{appId?:unknown}}).payload?.appId:undefined;
+  if(x.res.status===200&&build431MayAttemptSignedAdmission(appId,token,claimedAppId)
+     &&body&&typeof body==="object"){
    const payload=(body as {payload?:Record<string,unknown>}).payload;
    protocolVersion=typeof payload?.protocolVersion==="string"?payload.protocolVersion:null;
    sourceCommit=typeof payload?.sourceCommit==="string"?payload.sourceCommit:null;
