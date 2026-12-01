@@ -351,7 +351,7 @@ const operatorTools = source("lib/module-operator-tools.ts");
 assert.ok(operatorTools.includes('"/module-health-intelligence"'));
 
 const shell = source("app/application-shell.tsx");
-assert.ok(shell.includes('href="/module-health-intelligence"'));
+assert.ok(shell.includes("<NavigationItemRow") && navigation.includes('href: "/module-health-intelligence"'));
 
 const commandCenter = source("app/master-shell-command-center/page.tsx");
 assert.ok(commandCenter.includes('href="/module-health-intelligence"'));

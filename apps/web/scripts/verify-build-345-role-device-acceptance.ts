@@ -239,7 +239,7 @@ const operatorTools = source("lib/module-operator-tools.ts");
 assert.ok(operatorTools.includes('"/role-device-acceptance"'));
 
 const shell = source("app/application-shell.tsx");
-assert.ok(shell.includes('href="/role-device-acceptance"'));
+assert.ok(shell.includes("<NavigationItemRow") && navigation.includes('href: "/role-device-acceptance"'));
 
 const commandCenter = source("app/master-shell-command-center/page.tsx");
 assert.ok(commandCenter.includes('href="/role-device-acceptance"'));
