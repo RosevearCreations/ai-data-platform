@@ -27,6 +27,19 @@ export const BUILD_431_PROVIDER_MATRIX:Record<Build426AppId,{
  "rosiedazzlers":{provider:"CLOUDFLARE",expectedRole:"PROVIDER_ENROLLMENT_TARGET",explicitHold:"HOLD_CLOUDFLARE_SECRET_AUTHORITY_REQUIRED",restartRequiredAfterCodeUpdate:false,authorityBoundary:"Cloudflare Pages Function signer requires provider-side private-key custody and read token."}
 };
 
+/** Only Cloudflare's public aggregate Ed25519+fresh-challenge contract can skip a
+ * bearer read token. Other provider identities keep their existing bearer gate.
+ * This is a *candidate* gate, never authorization: the caller MUST still use
+ * admitSysopTelemetryEnvelope for exact pinned key, release SHA, freshness,
+ * nonce/challenge, non-sensitive scope, and replay-safe persistence.
+ */
+export function build431MayAttemptSignedAdmission(
+ appId:Build426AppId,bearerToken:string|null,claimedAppId:unknown
+):boolean{
+ if(claimedAppId!==appId)return false;
+ return Boolean(bearerToken)||BUILD_431_PROVIDER_MATRIX[appId].provider==="CLOUDFLARE";
+}
+
 export function build431SourceState(appId:Build426AppId,input:{challengeVerified:boolean;protocolVersion:string|null;receiptId:string|null}):Build431SourceState{
  if(input.challengeVerified&&input.protocolVersion==="1.2"&&input.receiptId)return "ACTIVE_V12_SIGNED";
  return BUILD_431_PROVIDER_MATRIX[appId].explicitHold??"HOLD_V12_SIGNER_NOT_VERIFIED";

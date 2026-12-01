@@ -31,8 +31,16 @@ export function expectedCommitMatches(appId:string,pinExpected:string,sourceComm
  // Two existing, source-owned Vercel signers may advance with an exact owner-reviewed
  // production SHA. The historical Ed25519 PUBLIC pin and signature remain mandatory.
  // No wildcard ref, preview bypass, other peer, missing SHA or remote mutation.
- const releaseKey=appId==="icamp"?"ROSEVEAR_SYSOP_EXPECTED_COMMIT_ICAMP":
-  appId==="yw"?"ROSEVEAR_SYSOP_EXPECTED_COMMIT_YW":null;
+ // The source-controlled release SHA override is separate from the immutable
+ // provider-owned public-key pin. Only a verified PRODUCTION SHA is eligible.
+ // Cloudflare providers use provider-held Ed25519 custody, no bearer fallback.
+ const releaseKey: string|null=({
+  icamp:"ROSEVEAR_SYSOP_EXPECTED_COMMIT_ICAMP",
+  yw:"ROSEVEAR_SYSOP_EXPECTED_COMMIT_YW",
+  "rosevear-comms-hub":"ROSEVEAR_SYSOP_EXPECTED_COMMIT_COMMS",
+  devilndove:"ROSEVEAR_SYSOP_EXPECTED_COMMIT_DEVIL",
+  rosiedazzlers:"ROSEVEAR_SYSOP_EXPECTED_COMMIT_ROSIE"
+ } as Record<string,string>)[appId]??null;
  if(releaseKey&&env.VERCEL_ENV==="production"&&env[releaseKey]!==undefined){
   const expected=env[releaseKey]??"";
   return /^[a-f0-9]{40}$/.test(expected)&&sourceCommit===expected;
