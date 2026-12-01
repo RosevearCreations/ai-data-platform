@@ -252,7 +252,7 @@ const tools = source("lib/module-operator-tools.ts");
 assert.ok(tools.includes('"/production-learning-viii"'));
 
 const shell = source("app/application-shell.tsx");
-assert.ok(shell.includes('href="/production-learning-viii"'));
+assert.ok(shell.includes("<NavigationItemRow") && navigation.includes('href: "/production-learning-viii"'));
 
 const commandCenter = source("app/master-shell-command-center/page.tsx");
 assert.ok(commandCenter.includes('href="/production-learning-viii"'));
