@@ -3,7 +3,6 @@
 export const BUILD470_ARCHIVED_PATHS = [
   "/acceptance-advancement",
   "/acceleration-closure",
-  "/original-host-continuity",
   "/production-learning-vii",
   "/performance-baseline",
   "/experience-telemetry",
@@ -16,7 +15,6 @@ export const BUILD470_ARCHIVED_PATHS = [
   "/basic-controls",
   "/basic-operator-actions",
   "/basic-alerts",
-  "/source-onboarding-pilot",
   "/yw561-signer-receipt-replay-closure",
   "/yw561-live-signer-owner-recheck",
   "/yw561-trusted-source-health-activation",
