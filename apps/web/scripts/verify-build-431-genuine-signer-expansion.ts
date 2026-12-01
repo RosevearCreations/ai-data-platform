@@ -1,9 +1,21 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import {BUILD_431_REQUIRED_SIGNED_SOURCES,build431Coverage,build431SourceState} from "../lib/master-build431-genuine-signer-expansion";
+import {BUILD_431_REQUIRED_SIGNED_SOURCES,build431Coverage,build431SourceState,build431MayAttemptSignedAdmission} from "../lib/master-build431-genuine-signer-expansion";
 
 assert.deepEqual(BUILD_431_REQUIRED_SIGNED_SOURCES,["ai-data-platform","yw","icamp"]);
+// Cloudflare's signed public aggregate feed has no mandatory bearer token;
+// only a correctly identified source is eligible for FULL cryptographic admission.
+for(const id of ["rosevear-comms-hub","devilndove","rosiedazzlers"] as const){
+ assert.equal(build431MayAttemptSignedAdmission(id,null,id),true,id);
+ assert.equal(build431MayAttemptSignedAdmission(id,null,"yw"),false,id+" wrong identity");
+}
+for(const id of ["yw","icamp","ai-data-platform","rosevear-ai-hub"] as const){
+ assert.equal(build431MayAttemptSignedAdmission(id,null,id),false,id+" requires bearer");
+ assert.equal(build431MayAttemptSignedAdmission(id,"existing-read-token",id),true,id);
+ assert.equal(build431MayAttemptSignedAdmission(id,"existing-read-token","rosevear-comms-hub"),false,id+" no cross-app replay");
+}
+
 assert.equal(build431SourceState("ai-data-platform",{challengeVerified:true,protocolVersion:"1.2",receiptId:"r"}),"ACTIVE_V12_SIGNED");
 assert.equal(build431SourceState("rosevear-ai-hub",{challengeVerified:false,protocolVersion:null,receiptId:null}),"HOLD_ORIGINAL_HOST_RESTART_SIGNER_AND_HTTPS_RELAY_REQUIRED");
 assert.equal(build431Coverage({verifiedSources:3,classifiedSources:7}).signedCoveragePercent,42.9);
