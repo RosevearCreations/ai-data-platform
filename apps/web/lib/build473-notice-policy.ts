@@ -10,7 +10,7 @@ export function build473Notices(heartbeat:ReturnType<typeof evaluateBuild472>,sw
   notices.push({appId,kind,evidenceKey:createHash("sha256").update(JSON.stringify([appId,kind,identity])).digest("hex"),sourceCommit:commit,observedAt});
  }
  for(const row of heartbeat.rows){
-  if(row.state!=="WITHIN_EXPECTED_CADENCE")append(row.appId,row.state,row.lastReceiptId??"no_admitted_receipt",row.sourceCommit,heartbeat.checkedAt);
+  if(row.state==="HEARTBEAT_OVERDUE"||row.state==="NO_EVIDENCE"||row.state==="INVALID_LATEST_EVIDENCE")append(row.appId,row.state,row.lastReceiptId??"no_admitted_receipt",row.sourceCommit,heartbeat.checkedAt);
   if(row.recoveryObserved&&row.lastReceiptId)append(row.appId,"TELEMETRY_RESUMED",row.lastReceiptId,row.sourceCommit,heartbeat.checkedAt);
   const latest=sweep.find(s=>s.app_id===row.appId);
   if(!latest||!latest.source_commit||!Number.isFinite(latest.observed_at.getTime())||latest.observed_at.getTime()>Date.parse(heartbeat.checkedAt))continue;
