@@ -10,6 +10,7 @@ if (!["promotion", "legacy"].includes(suite)) {
 
 const suites = {
   promotion: [
+    ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-473.ts"], "Build 473 exact provider proof and immutable notification boundaries"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-472.ts"], "Build 472 seven-source heartbeat and observed recovery boundaries"],
     ["pnpm", ["typecheck"], "workspace typecheck"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-470.ts"], "Build 470 primary master navigation, archived routes and retained security screens"],
