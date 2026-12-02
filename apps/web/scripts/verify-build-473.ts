@@ -1,0 +1,27 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {build473ProviderMatch,build473ReleaseKey} from "../lib/build473-provider-proof";
+import {build473Notices} from "../lib/build473-notice-policy";
+import {evaluateBuild472} from "../lib/build472-heartbeat-policy";
+const sha="a".repeat(40),now=new Date("2026-12-02T12:00:00Z");
+const deployment={id:"dpl_fixture",readyState:"READY",target:"production",projectId:"prj_h0MDMYdA0Cc3jwTz48aQ6fghaMyQ",alias:["i-camp-pi.vercel.app"],meta:{githubOrg:"RosevearCreations",githubRepo:"iCamp",githubCommitRef:"main",githubCommitSha:sha}};
+// realistic deployment id uses alphanumeric suffix.
+deployment.id="dpl_Fixture123";
+assert.equal(build473ProviderMatch("icamp",sha,deployment),deployment.id);
+for(const wrong of [{...deployment,readyState:"ERROR"},{...deployment,target:"preview"},{...deployment,projectId:"wrong"},{...deployment,alias:[]},{...deployment,meta:{...deployment.meta,githubCommitRef:"dev"}},{...deployment,meta:{...deployment.meta,githubCommitSha:"b".repeat(40)}},{...deployment,meta:{...deployment.meta,githubOrg:"other"}}])assert.equal(build473ProviderMatch("icamp",sha,wrong),null);
+assert.equal(build473ProviderMatch("yw",sha,deployment),null);
+assert.equal(build473ProviderMatch("rosevear-ai-hub",sha,deployment),null);
+assert.equal(build473ProviderMatch("icamp","main",deployment),null);
+assert.equal(build473ReleaseKey("icamp"),"ROSEVEAR_SYSOP_EXPECTED_COMMIT_ICAMP");
+const hb=evaluateBuild472([],now),s=[{app_id:"icamp",source_commit:sha,detail:"VERIFIED_SIGNATURE_COMMIT_DRIFT",observed_at:new Date(now.getTime()-1000)}];
+const first=build473Notices(hb,s);
+assert.equal(first.length,8);assert.equal(first.filter(n=>n.kind==="SIGNED_REVISION_DRIFT").length,1);
+assert.deepEqual(first.map(n=>n.evidenceKey),build473Notices(evaluateBuild472([],new Date(now.getTime()+1000)),s).map(n=>n.evidenceKey));
+assert.equal(build473Notices(hb,[{...s[0],detail:"UNTRUSTED_SIGNATURE_OR_KEY"}]).length,7);
+assert.equal(build473Notices(hb,[{...s[0],observed_at:new Date(now.getTime()+1000)}]).length,7);
+const migration=readFileSync(new URL("../../../db/migrations/0207_master_build473_notices.sql",import.meta.url),"utf8");
+assert.match(migration,/force row level security/);assert.match(migration,/actor_user_id=current_setting/);assert.match(migration,/revoke update,delete/);
+const db=readFileSync(new URL("../lib/build473-notice-database.ts",import.meta.url),"utf8");assert.match(db,/on conflict\(evidence_key\) do nothing/);assert.match(db,/role!=="owner"/);
+const verifier=readFileSync(new URL("../lib/sysop-telemetry-v1.ts",import.meta.url),"utf8");assert.match(verifier,/verifyBuild473ProviderRevision/);assert.match(verifier,/verify\(null,Buffer.from\(canonical\(p\)\)/);
+assert.match(verifier,/expectedChallenge/);assert.match(verifier,/anti_replay_verified/);
+console.log("Build 473 exact provider project/alias/main/SHA, fail-closed revision, dedup notice and local ACK boundaries: PASS");
