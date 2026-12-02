@@ -1,4 +1,5 @@
 import { createHash, createPrivateKey, createPublicKey, randomBytes, randomUUID, sign, timingSafeEqual, verify } from "node:crypto";
+import {verifyBuild473ProviderRevision,isBuild473ProviderApp,build473ReleaseKey} from "./build473-provider-proof";
 import { withProtectedDatabase } from "./database";
 import { BUILD_405_APPLICATION_IDS } from "./master-assurance-renewal-security-comms-recertification";
 
@@ -47,7 +48,8 @@ export function expectedCommitMatches(appId:string,pinExpected:string,sourceComm
  }
  return /^[a-f0-9]{40}$/.test(pinExpected)&&sourceCommit===pinExpected;
 }
-export function verifySysopTelemetryEnvelope(envelope:Envelope,nowMs=Date.now(),options:{expectedChallenge?:string|null}={}){
+export function verifySysopTelemetryEnvelope(envelope:Envelope,nowMs=Date.now(),options:{expectedChallenge?:string|null}={}){return verifySysopTelemetryInternal(envelope,nowMs,options,process.env);}
+function verifySysopTelemetryInternal(envelope:Envelope,nowMs:number,options:{expectedChallenge?:string|null},releaseEnv:Record<string,string|undefined>){
  if(!envelope||!exact(envelope,["payload","signature"])||!/^[a-f0-9]{128}$/.test(envelope.signature))throw new Error("build423_telemetry_envelope_invalid");
  const p=envelope.payload;
  const protocolVersion=String(p.protocolVersion);
@@ -59,7 +61,7 @@ export function verifySysopTelemetryEnvelope(envelope:Envelope,nowMs=Date.now(),
  const appId=String(p.appId);
  if(!BUILD_405_APPLICATION_IDS.includes(appId as (typeof BUILD_405_APPLICATION_IDS)[number]))throw new Error("build423_telemetry_app_invalid");
  const pin=pins()[appId];if(!pin)throw new Error("build423_telemetry_source_not_enrolled");
- if(p.schema!==SYSOP_TELEMETRY_SCHEMA||!expectedCommitMatches(appId,pin.expectedCommit,String(p.sourceCommit))||!/^[a-f0-9]{40}$/.test(String(p.sourceCommit))||
+ if(p.schema!==SYSOP_TELEMETRY_SCHEMA||!expectedCommitMatches(appId,pin.expectedCommit,String(p.sourceCommit),releaseEnv)||!/^[a-f0-9]{40}$/.test(String(p.sourceCommit))||
   !/^[A-Za-z0-9_-]{16,80}$/.test(String(p.eventId))||!/^[a-f0-9]{32}$/.test(String(p.nonce))||
   !Number.isSafeInteger(p.issuedAtMs)||!Number.isSafeInteger(p.expiresAtMs)||Number(p.issuedAtMs)>nowMs+2000||nowMs-Number(p.issuedAtMs)>MAX_AGE_MS||
   Number(p.expiresAtMs)<=nowMs||Number(p.expiresAtMs)-Number(p.issuedAtMs)>MAX_AGE_MS||!["HEALTHY","DEGRADED","UNHEALTHY","UNKNOWN"].includes(String(p.state))||
@@ -90,6 +92,20 @@ export function verifySysopTelemetryEnvelope(envelope:Envelope,nowMs=Date.now(),
 }
 export async function admitSysopTelemetryEnvelope(envelope:Envelope,options:{expectedChallenge?:string|null}={}){
  const v=verifySysopTelemetryEnvelope(envelope,Date.now(),options);
+ return persistVerifiedTelemetry(v);
+}
+// Only the trusted production probe may call this path after a pinned-key drift diagnosis.
+// Independent provider proof is required; the original verifier and receipt insertion remain mandatory.
+export async function admitBuild473ReconciledTelemetryEnvelope(envelope:Envelope,appId:string,expectedChallenge:string){
+ if(!isBuild473ProviderApp(appId)||envelope.payload.appId!==appId||envelope.payload.protocolVersion!=="1.2"||envelope.payload.challenge!==expectedChallenge)throw new Error("build473_reconciliation_scope_invalid");
+ const commit=String(envelope.payload.sourceCommit??"");
+ const deploymentId=await verifyBuild473ProviderRevision(appId,commit);
+ if(!deploymentId)throw new Error("build473_independent_provider_proof_unavailable");
+ const v=verifySysopTelemetryInternal(envelope,Date.now(),{expectedChallenge},{...process.env,[build473ReleaseKey(appId)]:commit});
+ const receipt=await persistVerifiedTelemetry(v);
+ return {...receipt,deploymentId};
+}
+async function persistVerifiedTelemetry(v:ReturnType<typeof verifySysopTelemetryInternal>){
  return withProtectedDatabase(async client=>{
   const receiptId=randomUUID();
   await client.query(`insert into app.master_build423_sysop_telemetry_receipts(

@@ -2,7 +2,7 @@ import {createHash,randomBytes,randomUUID} from "node:crypto";
 import {performance} from "node:perf_hooks";
 import type {PoolClient,QueryResultRow} from "pg";
 import {withProtectedDatabase,withUserDatabase} from "./database";
-import {admitSysopTelemetryEnvelope,buildLocalAIDPTelemetryEnvelope} from "./sysop-telemetry-v1";
+import {admitSysopTelemetryEnvelope,admitBuild473ReconciledTelemetryEnvelope,buildLocalAIDPTelemetryEnvelope} from "./sysop-telemetry-v1";
 import {diagnoseBuild451SourceEnvelope} from "./build451-signer-diagnostics";
 import {BUILD_405_APPLICATION_IDS} from "./master-assurance-renewal-security-comms-recertification";
 import {BUILD_426_TELEMETRY_PATH,build426Origin,build426Token,type Build426AppId} from "./master-seven-source-live-enrollment";
@@ -66,9 +66,19 @@ export async function probeBuild431Source(appId:Build426AppId):Promise<Build431P
    const payload=(body as {payload?:Record<string,unknown>}).payload;
    protocolVersion=typeof payload?.protocolVersion==="string"?payload.protocolVersion:null;
    sourceCommit=typeof payload?.sourceCommit==="string"?payload.sourceCommit:null;
-   const accepted=await admitSysopTelemetryEnvelope(body as {payload:Record<string,unknown>;signature:string},{expectedChallenge:challenge});
-   receiptId=String(accepted.receiptId);challengeVerified=accepted.challengeVerified===true;
-   detail=challengeVerified?"v12_signed_challenge_verified":"signed_telemetry_without_matching_challenge";
+   const envelope=body as {payload:Record<string,unknown>;signature:string};
+   try{
+    const accepted=await admitSysopTelemetryEnvelope(envelope,{expectedChallenge:challenge});
+    receiptId=String(accepted.receiptId);challengeVerified=accepted.challengeVerified===true;
+    detail=challengeVerified?"v12_signed_challenge_verified":"signed_telemetry_without_matching_challenge";
+   }catch(error){
+    // No fallback for missing read authority, other app, expired or forged envelope, or other errors.
+    const diagnosis=diagnoseBuild451SourceEnvelope(envelope,appId);
+    if(!token||diagnosis.code!=="VERIFIED_SIGNATURE_COMMIT_DRIFT"||(appId!=="icamp"&&appId!=="yw"))throw error;
+    const accepted=await admitBuild473ReconciledTelemetryEnvelope(envelope,appId,challenge);
+    receiptId=String(accepted.receiptId);challengeVerified=accepted.challengeVerified===true;
+    detail="v12_signed_challenge_verified_provider_revision_"+accepted.deploymentId;
+   }
   }else if(x.res.status===200&&body&&typeof body==="object"){
    // A publicly readable signature is useful for diagnostics, but lack of source read authority
    // must never become a signed telemetry admission.
