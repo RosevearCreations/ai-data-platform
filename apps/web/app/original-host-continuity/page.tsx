@@ -10,6 +10,7 @@ import {
   build416SourceContractSummary
 } from "@/lib/master-original-host-continuity";
 
+import {readBuild475Dashboard} from "@/lib/build475-restart-database";
 export const dynamic="force-dynamic";
 
 function badge(value:string) {
@@ -22,6 +23,7 @@ export default async function OriginalHostContinuityPage() {
 
   const model=await readBuild416OriginalHostContinuity(session.user.id,new Date().toISOString());
   const summary=build416SourceContractSummary();
+  const maintenance=await readBuild475Dashboard(session.user.id);
 
   return (
     <main className="shell reviewShell masterInstrumentShell opsCommandScreen opsCommandScreen--status">
@@ -48,7 +50,12 @@ export default async function OriginalHostContinuityPage() {
         </p>
       </section>
 
-      <section className="reviewSummary" aria-label="Build 416 evidence summary">
+      <section className="reviewQueue"><h2>Build 475 · Maintenance and post-restart observation</h2>
+<p>Read-only observation of original-host signed outbound relay. No remote restart, task mutation, or service installation is performed. Windows pre-login startup, Oracle/Home Assistant, MQTT, Ollama, API, web, go2rtc, Caddy, Tailscale, backup and local task health require independent checks; a signed boot time cannot certify these.</p>
+<div className="masterGovernanceGrid"><article className="reviewBatchSummary"><h3>Original Windows relay</h3><p><strong>{badge(maintenance.state)}</strong></p><p>Last receipt: {maintenance.latestRelayAt??"unknown"}</p><p>Relay source SHA: {maintenance.relaySourceCommit??"unknown"}</p><p>Reported boot epoch: {maintenance.observedBootAt??"unknown"}</p><p>Previous epoch: {maintenance.previousObservedBootAt??"not established in bounded history"}</p><p>First new-epoch receipt: {maintenance.firstNewEpochReceiptAt??"not established"}</p><p>Independent pre-login witness: NOT CERTIFIED</p></article>
+{maintenance.sourceRows.map(r=><article className="reviewBatchSummary" key={r.appId}><h3>{r.appId}</h3><p>{badge(r.state)}</p><p>Last signed receipt: {r.lastObservedAt??"unknown"}</p><p>Receipt after observed new boot epoch: {r.observedAfterNewEpoch?"yes (timing only)":"not established"}</p></article>)}</div>
+<p>{maintenance.historyExamined} relay records inspected, maximum 720. Small reported boot-time jitter is not a restart; two distinct new-epoch receipts and an earlier epoch are required. This is not independent physical restart or operational ACK certification. Existing daily cron and on-page readback.</p></section>
+<section className="reviewSummary" aria-label="Build 416 evidence summary">
         <div className="commandMetrics">
           <article><strong>{model.counts.services}</strong><span>Windows worker identities</span></article>
           <article><strong>{model.counts.hostReceiptsPresent}</strong><span>host witness receipts</span></article>
