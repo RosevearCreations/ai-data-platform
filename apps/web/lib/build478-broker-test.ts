@@ -38,7 +38,7 @@ export function verifyBuild478Ack(raw:unknown,packet:Build478Packet,g:Build478Gr
  if(canonical(p)!==canonical(expected)||g.sourcePin===g.receiverPin)return null;
  const signature=Buffer.from(raw.signature,"base64url");
  if(signature.length!==64||signature.toString("base64url")!==raw.signature||!verify(null,Buffer.from(canonical(p)),publicPin(g.receiverPublicKeyPem,g.receiverPin),signature))return null;
- return {receiptId:p.receiptId,ackDigest:hash(canonical({payload:canonical(p),signature:raw.signature})),receiptDigest:expected.receiptSha256,signature:raw.signature,payload:expected};
+ return {receiptId:p.receiptId,ackDigest:hash('{"payload":'+canonical(p)+',"signature":'+JSON.stringify(raw.signature)+'}'),receiptDigest:expected.receiptSha256,signature:raw.signature,payload:expected};
  }catch{return null;}
 }
 export const digestBuild478Envelope=(packet:Build478Packet)=>hash(canonical(packet.envelope));
