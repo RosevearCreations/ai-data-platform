@@ -6,6 +6,7 @@ import {readBuild417CommunicationsOperations} from "@/lib/build417-communication
 
 import {readBuild474Dashboard} from "@/lib/build474-operational-ack-database";
 import {readBuild476Dashboard} from "@/lib/build476-operational-database";
+import {readBuild477Dashboard} from "@/lib/build477-provider-database";
 export const dynamic="force-dynamic";
 
 function pretty(value:string){return value.replaceAll("_"," ");}
@@ -17,6 +18,7 @@ export default async function CommunicationsDeliveryOperationsPage(){
   const model=await readBuild417CommunicationsOperations(session.user.id,new Date().toISOString());
   const current=await readBuild474Dashboard(session.user.id);
   const proofs=await readBuild476Dashboard(session.user.id);
+  const identity=await readBuild477Dashboard(session.user.id);
 
   return <main className="shell reviewShell masterInstrumentShell opsCommandScreen opsCommandScreen--status">
     <section className="hero reviewHero">
@@ -51,7 +53,8 @@ export default async function CommunicationsDeliveryOperationsPage(){
       </div>
     </section>
 
-    <section className="reviewQueue"><h2>Build 476 · Authenticated synthetic operational receipt custody</h2><p>{proofs.configuredGrants} configured scoped test grants · {proofs.rows.length} recent stored signed test receipts (maximum 100).</p><p>Three separately pinned source, Comms broker and destination signatures are required. These are synthetic test attestations only: provider control-plane confirmation and live business delivery are not certified. No customer data or remote action is accepted. Unconfigured or expired evidence remains HOLD.</p><div className="masterGovernanceGrid">{proofs.rows.map(r=><article className="reviewBatchSummary" key={r.receipt_id}><h3>{r.source_app} → {r.destination_app}</h3><p>Signed test receipt: {r.receipt_id}</p><p>Received: {r.received_at} · evidence expiry: {r.expires_at}</p><p>Claimed signed delivery: {r.queue_to_delivery_ms}ms · ACK: {r.delivery_to_ack_ms}ms</p><p>Provider independently verified: NO</p></article>)}</div></section>
+    <section className="reviewQueue"><h2>Build 477 · Provider identity evidence</h2><p>Vercel-issued production workload identity is verified using the provider public signing keys and exact team/project/environment claims. Observations are not a Comms workload enrollment or independent receiver certificate. Build revision is deployment context, not a signed OIDC claim.</p><p>{identity.rows.length} recent self-identity observations · {identity.configuredSyntheticTestGrants} configured Build 476 test grants · independent receiver certification: HOLD.</p><div className="masterGovernanceGrid">{identity.rows.map(r=><article className="reviewBatchSummary" key={r.receipt_id}><h3>{r.phase}</h3><p>Receipt {r.receipt_id}</p><p>Observed {r.observed_at} · token expiry {r.expires_at}</p><p>Deployment source: {r.source_commit}</p></article>)}</div></section>
+<section className="reviewQueue"><h2>Build 476 · Authenticated synthetic operational receipt custody</h2><p>{proofs.configuredGrants} configured scoped test grants · {proofs.rows.length} recent stored signed test receipts (maximum 100).</p><p>Three separately pinned source, Comms broker and destination signatures are required. These are synthetic test attestations only: provider control-plane confirmation and live business delivery are not certified. No customer data or remote action is accepted. Unconfigured or expired evidence remains HOLD.</p><div className="masterGovernanceGrid">{proofs.rows.map(r=><article className="reviewBatchSummary" key={r.receipt_id}><h3>{r.source_app} → {r.destination_app}</h3><p>Signed test receipt: {r.receipt_id}</p><p>Received: {r.received_at} · evidence expiry: {r.expires_at}</p><p>Claimed signed delivery: {r.queue_to_delivery_ms}ms · ACK: {r.delivery_to_ack_ms}ms</p><p>Provider independently verified: NO</p></article>)}</div></section>
 <section className="reviewQueue"><h2>Build 474 · Current operational acknowledgement evidence</h2>
 <p>Checked {new Date(current.checkedAt).toLocaleString()} · {current.verifiedAckRelationships}/{current.denominator} relationships with current verified ACK evidence · {current.withinSla} within SLA · {current.requiresAttention} need evidence or attention.</p>
 <p>Latest admitted receipt per existing relationship; no direction, availability or continuous delivery inference. Expired or missing evidence never counts as current. Daily protected monitoring and on-page readback only. Comms Hub retains send, retry and recovery authority.</p>
