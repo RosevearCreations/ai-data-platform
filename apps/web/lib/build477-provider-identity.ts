@@ -1,4 +1,4 @@
-import {createHash,createPublicKey,verify,type JsonWebKey} from "node:crypto";
+import {createHash,createPublicKey,verify} from "node:crypto";
 const TEAM="johns-projects-8f256ece",TEAM_ID="team_77mBUmJKBlSKp9TZc9TP04pl";
 const PROJECT="ai-data-platform",PROJECT_ID="prj_c77qYbWkCLnC2XcfZupHh3ITo1HF";
 const ISSUERS=["https://oidc.vercel.com/"+TEAM,"https://oidc.vercel.com"] as const;
@@ -25,7 +25,7 @@ export function verifyBuild477Identity(token:string,jwks:unknown,now=Date.now())
  const matches=jwks.keys.filter(x=>obj(x)&&x.kid===header.kid);
  if(matches.length!==1)return null;
  const j=matches[0];if(j.kty!=="RSA"||(j.alg!==undefined&&j.alg!=="RS256")||(j.use!==undefined&&j.use!=="sig")||typeof j.n!=="string"||typeof j.e!=="string"||j.d!==undefined)return null;
- const k=createPublicKey({key:{kty:"RSA",n:j.n,e:j.e} as JsonWebKey,format:"jwk"});
+ const k=createPublicKey({key:{kty:"RSA",n:j.n,e:j.e},format:"jwk"});
  if(k.asymmetricKeyType!=="rsa"||(k.asymmetricKeyDetails?.modulusLength??0)<2048||!verify("RSA-SHA256",Buffer.from(h+"."+p),k,bytes(s)))return null;
  return {provider:"VERCEL_OIDC" as const,issuer,subjectDigest:sha(SUBJECT),tokenDigest:sha(token),keyDigest:sha(k.export({format:"der",type:"spki"})),issuedAt:new Date(iat*1000).toISOString(),expiresAt:new Date(exp*1000).toISOString(),providerProjectId:PROJECT_ID,environment:"production" as const};
  }catch{return null;}
