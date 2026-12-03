@@ -4,6 +4,7 @@ import {redirect} from "next/navigation";
 import {auth} from "@/lib/auth";
 import {readBuild417CommunicationsOperations} from "@/lib/build417-communications-database";
 
+import {readBuild474Dashboard} from "@/lib/build474-operational-ack-database";
 export const dynamic="force-dynamic";
 
 function pretty(value:string){return value.replaceAll("_"," ");}
@@ -13,6 +14,7 @@ export default async function CommunicationsDeliveryOperationsPage(){
   const session=await auth.api.getSession({headers:await headers()});
   if(!session)redirect("/sign-in?callbackUrl=%2Fcommunications-delivery-operations");
   const model=await readBuild417CommunicationsOperations(session.user.id,new Date().toISOString());
+  const current=await readBuild474Dashboard(session.user.id);
 
   return <main className="shell reviewShell masterInstrumentShell opsCommandScreen opsCommandScreen--status">
     <section className="hero reviewHero">
@@ -47,7 +49,12 @@ export default async function CommunicationsDeliveryOperationsPage(){
       </div>
     </section>
 
-    <section className="reviewQueue">
+    <section className="reviewQueue"><h2>Build 474 · Current operational acknowledgement evidence</h2>
+<p>Checked {new Date(current.checkedAt).toLocaleString()} · {current.verifiedAckRelationships}/{current.denominator} relationships with current verified ACK evidence · {current.withinSla} within SLA · {current.requiresAttention} need evidence or attention.</p>
+<p>Latest admitted receipt per existing relationship; no direction, availability or continuous delivery inference. Expired or missing evidence never counts as current. Daily protected monitoring and on-page readback only. Comms Hub retains send, retry and recovery authority.</p>
+<div className="masterGovernanceGrid">{current.rows.map(r=><article key={r.relationship} className="reviewBatchSummary"><h3>{r.relationship}</h3><p><strong>{pretty(r.state)}</strong></p><p>Queue → delivery: {seconds(r.queueToDeliverySeconds)} · delivery → ACK: {seconds(r.ackLatencySeconds)}</p><p>Observed: {r.observedAt?new Date(r.observedAt).toLocaleString():"Not recorded"}</p><p>Evidence expiry: {r.expiresAt?new Date(r.expiresAt).toLocaleString():"Not recorded"}</p><p>Receipt: {r.receiptId??"No admitted evidence"}</p></article>)}</div>
+<p>At most 16 observations per relationship. A local incident acknowledgement or signed heartbeat is not an operational delivery acknowledgement.</p></section>
+<section className="reviewQueue">
       <div className="sectionHeading"><div>
         <p className="eyebrow">Relationship performance</p>
         <h2>Fourteen canonical communication relationships</h2>
