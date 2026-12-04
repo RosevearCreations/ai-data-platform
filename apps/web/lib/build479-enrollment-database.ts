@@ -1,0 +1,30 @@
+import {randomUUID} from "node:crypto";
+import {withProtectedDatabase,withUserDatabase} from "./database";
+import type {Build478Grant} from "./build478-broker-test";
+import {BUILD479_ENROLLMENT_ROUTE,build479Challenge,build479ScopeDigest,verifyBuild479Enrollment,classifyBuild479} from "./build479-enrollment-policy";
+export async function reconcileBuild479Enrollment(g:Build478Grant){
+ const token=process.env.ROSEVEAR_BUILD479_ENROLLMENT_READ_TOKEN,source=process.env.VERCEL_GIT_COMMIT_SHA??"",broker=process.env.ROSEVEAR_SYSOP_EXPECTED_COMMIT_COMMS??"";
+ if(process.env.VERCEL_ENV!=="production"||process.env.ROSEVEAR_BUILD479_ENROLLMENT_ROUTE!==BUILD479_ENROLLMENT_ROUTE||!token||token.length<32||token.length>2048||!(/^[a-f0-9]{40}$/).test(source)||!(/^[a-f0-9]{40}$/).test(broker))return null;
+ const challenge=build479Challenge();
+ try{
+ const url=new URL(BUILD479_ENROLLMENT_ROUTE);url.searchParams.set("grant_id",g.grantId);url.searchParams.set("challenge",challenge);url.searchParams.set("scope_digest",build479ScopeDigest(g));url.searchParams.set("source_revision",source);
+ const res=await fetch(url,{method:"GET",headers:{authorization:"Bearer "+token,accept:"application/json"},redirect:"error",cache:"no-store",signal:AbortSignal.timeout(6000)});
+ if(!res.ok||!res.body){await res.body?.cancel();return null;}
+ const reader=res.body.getReader(),chunks:Uint8Array[]=[];let count=0;
+ try{for(;;){const {done,value}=await reader.read();if(done)break;count+=value.byteLength;if(count>8192){await reader.cancel();return null;}chunks.push(value);}}finally{reader.releaseLock();}
+ const p=verifyBuild479Enrollment(JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(Buffer.concat(chunks))),g,challenge,source,broker);if(!p)return null;
+ const id=randomUUID();
+ const r=await withProtectedDatabase(c=>c.query(`insert into app.master_build479_enrollment_proofs(receipt_id,grant_id,challenge,scope_digest,source_revision,broker_revision,proof_digest,provider_receipt_digest,enrollment_receipt_digest,proof_payload,proof_signature,expires_at)
+ select $1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11,$12 where $12::timestamptz>clock_timestamp() on conflict do nothing returning receipt_id`,[id,p.grantId,p.challenge,p.scopeDigest,p.sourceRevision,p.brokerRevision,p.proofDigest,p.providerReceiptDigest,p.enrollmentReceiptDigest,JSON.stringify(p.payload),p.signature,new Date(p.expiresAtMs)]));
+ return r.rowCount?{receiptId:id,expiresAtMs:p.expiresAtMs}:null;
+ }catch{return null;}
+}
+export async function readBuild479Dashboard(userId:string){
+ return withUserDatabase(userId,async c=>{
+ const role=(await c.query<{role:string|null}>("select app.current_master_sysop_role() as role")).rows[0]?.role;
+ if(role!=="owner"&&role!=="operator")throw Error("build479_sysop_required");
+ const counts=await c.query<{provider:string;preflights:string;testAcks:string;liveAcks:string}>(`select (select count(*) from app.master_build477_provider_identity_receipts where expires_at>now()) as provider,(select count(*) from app.master_build479_enrollment_proofs where expires_at>now()) as preflights,(select count(*) from app.master_build478_test_acks) as "testAcks",(select count(*) from app.master_build417_delivery_sla_receipts) as "liveAcks"`);
+ const r=await c.query<{dispatch_id:string;enrollment_proof_id:string|null;broker_receipt_id:string|null;expires_at:Date}>(`select d.dispatch_id,d.enrollment_proof_id,a.broker_receipt_id,d.expires_at from app.master_build478_test_dispatches d left join app.master_build478_test_acks a on a.dispatch_id=d.dispatch_id order by d.recorded_at desc limit 50`);
+ return {counts:counts.rows[0],rows:r.rows.map(x=>({id:x.dispatch_id,state:classifyBuild479({dispatchId:x.dispatch_id,enrollmentId:x.enrollment_proof_id,ackId:x.broker_receipt_id,expiresAtMs:x.expires_at.getTime()}),receiverReceipt:x.broker_receipt_id})),operationalCertification:false};
+ });
+}

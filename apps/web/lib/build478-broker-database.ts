@@ -2,6 +2,7 @@ import {randomUUID} from "node:crypto";
 import {withProtectedDatabase,withUserDatabase} from "./database";
 import {observeBuild477Identity} from "./build477-provider-database";
 import {BUILD478_TEST_ROUTE,parseBuild478Grant,build478Packet,digestBuild478Envelope,verifyBuild478Ack} from "./build478-broker-test";
+import {reconcileBuild479Enrollment} from "./build479-enrollment-database";
 const hold=(state:string)=>({state,operationalAck:false,liveBusinessDelivery:false});
 export async function runBuild478ScopedTest(providerToken:string|undefined){
  // Explicit deployment configuration is a one-use grant, not an automatic business send.
@@ -9,10 +10,11 @@ export async function runBuild478ScopedTest(providerToken:string|undefined){
  if(process.env.VERCEL_ENV!=="production"||process.env.ROSEVEAR_BUILD478_TEST_ROUTE!==BUILD478_TEST_ROUTE||!g||!key||!token||token.length<32||token.length>2048)return hold("HOLD_BROKER_ROUTE_OR_SCOPED_GRANT_UNAVAILABLE");
  const identity=await observeBuild477Identity(providerToken,"PROTECTED_RUNTIME");
  if(identity.state!=="PROVIDER_SELF_IDENTITY_OBSERVED"||!identity.receiptId)return hold("HOLD_FRESH_PROVIDER_IDENTITY_REQUIRED");
+ const enrollment=await reconcileBuild479Enrollment(g);if(!enrollment||enrollment.expiresAtMs<=Date.now())return hold("HOLD_BROKER_ENROLLMENT_PROOF_REQUIRED");
  const packet=build478Packet(g,key),id=randomUUID();
  // Commit reservation before the external call. Unknown outcomes are never resent automatically.
- const saved=await withProtectedDatabase(c=>c.query(`insert into app.master_build478_test_dispatches(dispatch_id,grant_id,event_id,trace_id,envelope_sha256,provider_identity_receipt_id,source_pin,receiver_pin,expires_at)
- select $1,$2,$3,$4,$5,$6,$7,$8,$9 where $9::timestamptz>clock_timestamp() on conflict do nothing returning dispatch_id`,[id,g.grantId,packet.envelope.eventId,packet.envelope.traceId,digestBuild478Envelope(packet),identity.receiptId,g.sourcePin,g.receiverPin,new Date(packet.envelope.expiresAt)]));
+ const saved=await withProtectedDatabase(c=>c.query(`insert into app.master_build478_test_dispatches(dispatch_id,grant_id,event_id,trace_id,envelope_sha256,provider_identity_receipt_id,source_pin,receiver_pin,expires_at,enrollment_proof_id)
+ select $1,$2,$3,$4,$5,$6,$7,$8,$9,$10 where $9::timestamptz>clock_timestamp() and exists(select 1 from app.master_build479_enrollment_proofs where receipt_id=$10 and grant_id=$2 and expires_at>clock_timestamp()) on conflict do nothing returning dispatch_id`,[id,g.grantId,packet.envelope.eventId,packet.envelope.traceId,digestBuild478Envelope(packet),identity.receiptId,g.sourcePin,g.receiverPin,new Date(packet.envelope.expiresAt),enrollment.receiptId]));
  if(!saved.rowCount)return hold("HOLD_GRANT_ALREADY_RESERVED_OR_EXPIRED");
  try{
  const response=await fetch(BUILD478_TEST_ROUTE,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+token},body:JSON.stringify(packet),redirect:"error",cache:"no-store",signal:AbortSignal.timeout(8000)});
