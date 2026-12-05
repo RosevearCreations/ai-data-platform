@@ -1,3 +1,4 @@
+import {observeBuild481Exchange} from "../lib/build481-provider-exchange-database";
 import {observeBuild477Identity} from "../lib/build477-provider-database";
 import {randomBytes} from "node:crypto";
 import {runBuild431ProductionAcceptance} from "../lib/build431-genuine-signer-expansion-database";
@@ -57,6 +58,8 @@ async function checkProductionSources(){
  console.log("Required live source denial checks:",JSON.stringify(denials));
  const identity=await observeBuild477Identity(process.env.VERCEL_OIDC_TOKEN,"PRODUCTION_BUILD").catch(()=>({state:"HOLD_PROVIDER_EVIDENCE_UNAVAILABLE"}));
  console.log("Build477 provider identity:",JSON.stringify(identity));
+ const credential=await observeBuild481Exchange(process.env.VERCEL_OIDC_TOKEN,"receiptId" in identity&&typeof identity.receiptId==="string"?identity.receiptId:undefined).catch(()=>({state:"HOLD_PROVIDER_EXCHANGE_EVIDENCE_UNAVAILABLE"}));
+ console.log("Build481 provider exchange:",JSON.stringify(credential));
 }
 void checkProductionSources().catch(error=>{
  console.error("Protected three-source admission gate failed:",
