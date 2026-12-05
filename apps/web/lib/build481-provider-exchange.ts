@@ -24,14 +24,19 @@ async function boundedJson(r:Response,max:number){
  try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>max){await reader.cancel();return null;}chunks.push(value);}}finally{reader.releaseLock();}
  return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(Buffer.concat(chunks))) as unknown;
 }
-// Real provider exchange only. No credential is sent to Comms or returned from this function.
-export async function requestBuild481CredentialEvidence(native:string){
+// The raw credential exists only within a verified callback. Never log, persist or return it.
+export type Build481CredentialEvidence=NonNullable<ReturnType<typeof verifyBuild481Exchange>>;
+export async function withBuild481VerifiedCredential<T>(native:string,use:(evidence:Build481CredentialEvidence,credential:string)=>Promise<T>):Promise<T|null>{
  try{
  if(process.env.VERCEL_ENV!=="production"||!await verifyLiveBuild477Identity(native))return null;
  const jti=randomUUID();
  const response=await fetch(BUILD481_EXCHANGE_URL,{method:"POST",headers:{"content-type":"application/json",accept:"application/json"},body:JSON.stringify({token:native,aud:BUILD481_AUDIENCE,jti}),redirect:"error",cache:"no-store",signal:AbortSignal.timeout(6000)});
  const data=await boundedJson(response,20000);if(!obj(data)||typeof data.token!=="string"||data.token.length>16000)return null;
  const jwks=await boundedJson(await fetch(BUILD481_ISSUER+"/.well-known/jwks",{redirect:"error",cache:"no-store",signal:AbortSignal.timeout(6000)}),65536);
- return verifyBuild481Exchange(native,data.token,jti,jwks);
+ const evidence=verifyBuild481Exchange(native,data.token,jti,jwks);
+ if(!evidence)return null;
+ return await use(evidence,data.token);
  }catch{return null;}
 }
+
+export async function requestBuild481CredentialEvidence(native:string){return withBuild481VerifiedCredential(native,async evidence=>evidence);}
