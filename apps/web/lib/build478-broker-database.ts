@@ -7,14 +7,14 @@ const hold=(state:string)=>({state,operationalAck:false,liveBusinessDelivery:fal
 export async function runBuild478ScopedTest(providerToken:string|undefined){
  // Explicit deployment configuration is a one-use grant, not an automatic business send.
  const g=parseBuild478Grant(process.env.ROSEVEAR_BUILD478_TEST_GRANT_JSON),key=process.env.ROSEVEAR_BUILD478_SOURCE_PRIVATE_KEY,token=process.env.ROSEVEAR_BUILD478_BROKER_TEST_TOKEN;
- if(process.env.VERCEL_ENV!=="production"||process.env.ROSEVEAR_BUILD478_TEST_ROUTE!==BUILD478_TEST_ROUTE||!g||!key||!token||token.length<32||token.length>2048)return hold("HOLD_BROKER_ROUTE_OR_SCOPED_GRANT_UNAVAILABLE");
+ if(process.env.VERCEL_ENV!=="production"||process.env.ROSEVEAR_BUILD478_TEST_ROUTE!==BUILD478_TEST_ROUTE||process.env.ROSEVEAR_BUILD482_PROVIDER_ENROLLMENT_ENABLED!=="true"||!providerToken||!g||!key||!token||token.length<32||token.length>2048)return hold("HOLD_BROKER_ROUTE_OR_SCOPED_GRANT_UNAVAILABLE");
  const identity=await observeBuild477Identity(providerToken,"PROTECTED_RUNTIME");
  if(identity.state!=="PROVIDER_SELF_IDENTITY_OBSERVED"||!identity.receiptId)return hold("HOLD_FRESH_PROVIDER_IDENTITY_REQUIRED");
- const enrollment=await reconcileBuild479Enrollment(g,identity.receiptId);if(!enrollment||enrollment.expiresAtMs<=Date.now())return hold("HOLD_BROKER_ENROLLMENT_PROOF_REQUIRED");
- const packet=build478Packet(g,key),id=randomUUID();
+ const enrollment=await reconcileBuild479Enrollment(g,identity.receiptId,providerToken);if(!enrollment||enrollment.expiresAtMs<=Date.now())return hold("HOLD_BROKER_ENROLLMENT_PROOF_REQUIRED");
+ const packet=build478Packet({...g,expiresAtMs:Math.min(g.expiresAtMs,enrollment.expiresAtMs)},key),id=randomUUID();
  // Commit reservation before the external call. Unknown outcomes are never resent automatically.
  const saved=await withProtectedDatabase(c=>c.query(`insert into app.master_build478_test_dispatches(dispatch_id,grant_id,event_id,trace_id,envelope_sha256,provider_identity_receipt_id,source_pin,receiver_pin,expires_at,enrollment_proof_id)
- select $1,$2,$3,$4,$5,$6,$7,$8,$9,$10 where $9::timestamptz>clock_timestamp() and exists(select 1 from app.master_build479_enrollment_proofs where receipt_id=$10 and grant_id=$2 and source_provider_identity_receipt_id=$6 and expires_at>clock_timestamp()) and exists(select 1 from app.master_build477_provider_identity_receipts where receipt_id=$6 and expires_at>clock_timestamp()) on conflict do nothing returning dispatch_id`,[id,g.grantId,packet.envelope.eventId,packet.envelope.traceId,digestBuild478Envelope(packet),identity.receiptId,g.sourcePin,g.receiverPin,new Date(packet.envelope.expiresAt),enrollment.receiptId]));
+ select $1,$2,$3,$4,$5,$6,$7,$8,$9,$10 where $9::timestamptz>clock_timestamp() and exists(select 1 from app.master_build479_enrollment_proofs p join app.master_build481_provider_exchange_receipts e on e.receipt_id=p.provider_exchange_receipt_id and e.native_identity_receipt_id=$6 where p.receipt_id=$10 and p.grant_id=$2 and p.source_provider_identity_receipt_id=$6 and p.expires_at>clock_timestamp() and e.expires_at>clock_timestamp() and e.exchange_digest=(p.proof_payload->>'sourceExchangeTokenDigest')) and exists(select 1 from app.master_build477_provider_identity_receipts where receipt_id=$6 and expires_at>clock_timestamp()) on conflict do nothing returning dispatch_id`,[id,g.grantId,packet.envelope.eventId,packet.envelope.traceId,digestBuild478Envelope(packet),identity.receiptId,g.sourcePin,g.receiverPin,new Date(packet.envelope.expiresAt),enrollment.receiptId]));
  if(!saved.rowCount)return hold("HOLD_GRANT_ALREADY_RESERVED_OR_EXPIRED");
  try{
  const response=await fetch(BUILD478_TEST_ROUTE,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+token},body:JSON.stringify(packet),redirect:"error",cache:"no-store",signal:AbortSignal.timeout(8000)});
@@ -39,6 +39,6 @@ export async function readBuild478Dashboard(userId:string){
  const role=(await c.query<{role:string|null}>("select app.current_master_sysop_role() as role")).rows[0]?.role;
  if(role!=="owner"&&role!=="operator")throw Error("build478_sysop_required");
  const r=await c.query<{dispatch_id:string;recorded_at:Date;broker_receipt_id:string|null}>(`select d.dispatch_id,d.recorded_at,a.broker_receipt_id from app.master_build478_test_dispatches d left join app.master_build478_test_acks a on a.dispatch_id=d.dispatch_id order by d.recorded_at desc limit 50`);
- return {rows:r.rows.map(x=>({...x,recorded_at:x.recorded_at.toISOString()})),configured:process.env.VERCEL_ENV==="production"&&process.env.ROSEVEAR_BUILD478_TEST_ROUTE===BUILD478_TEST_ROUTE&&!!parseBuild478Grant(process.env.ROSEVEAR_BUILD478_TEST_GRANT_JSON)&&!!process.env.ROSEVEAR_BUILD478_SOURCE_PRIVATE_KEY&&!!process.env.ROSEVEAR_BUILD478_BROKER_TEST_TOKEN};
+ return {rows:r.rows.map(x=>({...x,recorded_at:x.recorded_at.toISOString()})),configured:process.env.VERCEL_ENV==="production"&&process.env.ROSEVEAR_BUILD482_PROVIDER_ENROLLMENT_ENABLED==="true"&&process.env.ROSEVEAR_BUILD478_TEST_ROUTE===BUILD478_TEST_ROUTE&&!!parseBuild478Grant(process.env.ROSEVEAR_BUILD478_TEST_GRANT_JSON)&&!!process.env.ROSEVEAR_BUILD478_SOURCE_PRIVATE_KEY&&!!process.env.ROSEVEAR_BUILD478_BROKER_TEST_TOKEN};
  });
 }
