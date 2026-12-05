@@ -2,20 +2,23 @@ import {randomUUID} from "node:crypto";
 import {withProtectedDatabase,withUserDatabase} from "./database";
 import type {Build478Grant} from "./build478-broker-test";
 import {BUILD479_ENROLLMENT_ROUTE,build479Challenge,build479ScopeDigest,verifyBuild479Enrollment,classifyBuild479} from "./build479-enrollment-policy";
-export async function reconcileBuild479Enrollment(g:Build478Grant){
+export async function reconcileBuild479Enrollment(g:Build478Grant,identityReceiptId:string){
  const token=process.env.ROSEVEAR_BUILD479_ENROLLMENT_READ_TOKEN,source=process.env.VERCEL_GIT_COMMIT_SHA??"",broker=process.env.ROSEVEAR_SYSOP_EXPECTED_COMMIT_COMMS??"";
  if(process.env.VERCEL_ENV!=="production"||process.env.ROSEVEAR_BUILD479_ENROLLMENT_ROUTE!==BUILD479_ENROLLMENT_ROUTE||!token||token.length<32||token.length>2048||!(/^[a-f0-9]{40}$/).test(source)||!(/^[a-f0-9]{40}$/).test(broker))return null;
+ const identity=await withProtectedDatabase(c=>c.query<{token_digest:string}>(`select token_digest from app.master_build477_provider_identity_receipts where receipt_id=$1 and source_commit=$2 and phase='PROTECTED_RUNTIME' and expires_at>clock_timestamp()`,[identityReceiptId,source]));
+ if(identity.rows.length!==1)return null;
+ const tokenDigest=identity.rows[0].token_digest;
  const challenge=build479Challenge();
  try{
- const url=new URL(BUILD479_ENROLLMENT_ROUTE);url.searchParams.set("grant_id",g.grantId);url.searchParams.set("challenge",challenge);url.searchParams.set("scope_digest",build479ScopeDigest(g));url.searchParams.set("source_revision",source);
+ const url=new URL(BUILD479_ENROLLMENT_ROUTE);url.searchParams.set("grant_id",g.grantId);url.searchParams.set("challenge",challenge);url.searchParams.set("scope_digest",build479ScopeDigest(g));url.searchParams.set("source_revision",source);url.searchParams.set("source_provider_token_digest",tokenDigest);
  const res=await fetch(url,{method:"GET",headers:{authorization:"Bearer "+token,accept:"application/json"},redirect:"error",cache:"no-store",signal:AbortSignal.timeout(6000)});
  if(!res.ok||!res.body){await res.body?.cancel();return null;}
  const reader=res.body.getReader(),chunks:Uint8Array[]=[];let count=0;
  try{for(;;){const {done,value}=await reader.read();if(done)break;count+=value.byteLength;if(count>8192){await reader.cancel();return null;}chunks.push(value);}}finally{reader.releaseLock();}
- const p=verifyBuild479Enrollment(JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(Buffer.concat(chunks))),g,challenge,source,broker);if(!p)return null;
+ const p=verifyBuild479Enrollment(JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(Buffer.concat(chunks))),g,challenge,source,broker,tokenDigest);if(!p)return null;
  const id=randomUUID();
- const r=await withProtectedDatabase(c=>c.query(`insert into app.master_build479_enrollment_proofs(receipt_id,grant_id,challenge,scope_digest,source_revision,broker_revision,proof_digest,provider_receipt_digest,enrollment_receipt_digest,proof_payload,proof_signature,expires_at)
- select $1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11,$12 where $12::timestamptz>clock_timestamp() on conflict do nothing returning receipt_id`,[id,p.grantId,p.challenge,p.scopeDigest,p.sourceRevision,p.brokerRevision,p.proofDigest,p.providerReceiptDigest,p.enrollmentReceiptDigest,JSON.stringify(p.payload),p.signature,new Date(p.expiresAtMs)]));
+ const r=await withProtectedDatabase(c=>c.query(`insert into app.master_build479_enrollment_proofs(receipt_id,grant_id,challenge,scope_digest,source_revision,broker_revision,proof_digest,provider_receipt_digest,enrollment_receipt_digest,proof_payload,proof_signature,expires_at,source_provider_identity_receipt_id)
+ select $1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11,$12,$13 where $12::timestamptz>clock_timestamp() and exists(select 1 from app.master_build477_provider_identity_receipts where receipt_id=$13 and source_commit=$5 and expires_at>clock_timestamp()) on conflict do nothing returning receipt_id`,[id,p.grantId,p.challenge,p.scopeDigest,p.sourceRevision,p.brokerRevision,p.proofDigest,p.providerReceiptDigest,p.enrollmentReceiptDigest,JSON.stringify(p.payload),p.signature,new Date(p.expiresAtMs),identityReceiptId]));
  return r.rowCount?{receiptId:id,expiresAtMs:p.expiresAtMs}:null;
  }catch{return null;}
 }

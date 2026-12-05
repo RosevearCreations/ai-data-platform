@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import {createHash,generateKeyPairSync,randomUUID,sign} from "node:crypto";
+import {readFileSync} from "node:fs";
+import {verifyBuild480Readback,type Build480Expected} from "../lib/build480-receiver-policy";
+import type {Build478Grant} from "../lib/build478-broker-test";
+const now=Date.parse("2026-12-04T14:00:00Z"),h=(s:string)=>s.repeat(64),pair=generateKeyPairSync("ed25519"),pin=createHash("sha256").update(pair.publicKey.export({format:"der",type:"spki"})).digest("hex");
+const g:Build478Grant={grantId:randomUUID(),sourceShell:"icamp",tenantId:"test-camp",childId:"test-child",sourceReceiptSha256:h("a"),consentSha256:h("b"),sourceKeyId:"broker-key-test",sourcePin:h("c"),receiverPin:pin,receiverPublicKeyPem:pair.publicKey.export({type:"spki",format:"pem"}).toString(),expiresAtMs:now+60000};
+const x:Build480Expected={dispatchId:randomUUID(),grantId:g.grantId,eventId:"evt_abcdefghijklmnop",traceId:randomUUID(),envelopeDigest:h("a"),ackDigest:h("b"),receiverReceiptId:randomUUID(),receiptDigest:h("c"),scopeDigest:h("d"),brokerRevision:"a".repeat(40),sourceRevision:"b".repeat(40),providerTokenDigest:h("e"),receiverPin:pin,ackRecordedAtMs:now-2000,dispatchRecordedAtMs:now-4000};
+const p={schema:"rosevear.comms.test-receipt-readback.v1",audience:"ai-data-platform",purpose:"SYNTHETIC_TEST_ONLY",challenge:h("f"),grantId:x.grantId,eventId:x.eventId,traceId:x.traceId,envelopeDigest:x.envelopeDigest,ackDigest:x.ackDigest,receiverReceiptId:x.receiverReceiptId,receiptDigest:x.receiptDigest,scopeDigest:x.scopeDigest,brokerRevision:x.brokerRevision,sourceRevision:x.sourceRevision,providerTokenDigest:x.providerTokenDigest,receiverPin:pin,committedAtMs:now-3000,issuedAtMs:now-1000,expiresAtMs:now+10000,receiptState:"COMMITTED_TEST_HELD_EFFECT",effectCount:1,operationalAck:false,customerDataIncluded:false};
+const packet=(payload:Record<string,unknown>)=>({payload,signature:sign(null,Buffer.from(JSON.stringify(Object.fromEntries(Object.keys(payload).sort().map(k=>[k,payload[k]])))),pair.privateKey).toString("base64url")});
+const check=(v:Record<string,unknown>)=>verifyBuild480Readback(packet(v),x,g,h("f"),now);
+assert.ok(check(p));for(const v of [{...p,challenge:h("a")},{...p,operationalAck:true},{...p,effectCount:2},{...p,providerTokenDigest:h("a")},{...p,committedAtMs:now},{...p,receiptState:"UNCOMMITTED"},{...p,expiresAtMs:now},{...p,ackDigest:h("f")},{...p,sourceRevision:"c".repeat(40)},{...p,customerDataIncluded:true}])assert.equal(check(v),null);
+assert.equal(verifyBuild480Readback({...packet(p),signature:"a".repeat(86)},x,g,h("f"),now),null);
+const db=readFileSync(new URL("../lib/build480-receiver-database.ts",import.meta.url),"utf8");assert.match(db,/source_provider_identity_receipt_id=d.provider_identity_receipt_id/);assert.match(db,/method:"GET"/);assert.doesNotMatch(db,/method:"POST"/);assert.match(db,/HOLD_READBACK_COMMIT_MISMATCH/);
+console.log("Build 480 independently signed receiver TEST readback, provider linkage, exact receipt, scope and no live certification: PASS");
