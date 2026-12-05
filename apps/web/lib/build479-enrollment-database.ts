@@ -13,7 +13,7 @@ export async function reconcileBuild479Enrollment(g:Build478Grant,identityReceip
  return withBuild481VerifiedCredential(nativeToken,async(evidence,token)=>{
  if(evidence.nativeDigest!==tokenDigest)return null;
  const exchange=await recordBuild481ExchangeEvidence(evidence,identityReceiptId);
- if(exchange.state!=="BROKER_AUDIENCE_PROVIDER_TOKEN_ISSUED_AND_VERIFIED"||!exchange.receiptId)return null;
+ if(exchange.state!=="BROKER_AUDIENCE_PROVIDER_TOKEN_ISSUED_AND_VERIFIED"||!("receiptId" in exchange)||!exchange.receiptId)return null;
  const challenge=build479Challenge();
  try{
  const url=new URL(BUILD479_ENROLLMENT_ROUTE);url.searchParams.set("grant_id",g.grantId);url.searchParams.set("challenge",challenge);url.searchParams.set("scope_digest",build479ScopeDigest(g));url.searchParams.set("source_revision",source);url.searchParams.set("source_provider_token_digest",tokenDigest);
