@@ -15,12 +15,16 @@ function parse(token:string){
  if(typeof claims.iss!=="string"||!ISSUERS.some(i=>i===claims.iss))throw Error("bad_issuer");
  return {h,p,s,header,claims,issuer:claims.iss};
 }
-export function verifyBuild477Identity(token:string,jwks:unknown,now=Date.now()){
+type Build477ExchangeScope={audience:string;issuer:string;jti:string;actorIssuedAt:number;originalExpiry:number};
+export function verifyBuild477Identity(token:string,jwks:unknown,now=Date.now(),exchange?:Build477ExchangeScope){
  try{
  const {h,p,s,header,claims:c,issuer}=parse(token);
- if(c.aud!==AUDIENCE||c.sub!==SUBJECT||c.owner!==TEAM||c.owner_id!==TEAM_ID||c.project!==PROJECT||c.project_id!==PROJECT_ID||c.environment!=="production"||c.user_id!==undefined)return null;
+ if(c.aud!==(exchange?.audience??AUDIENCE)||c.sub!==SUBJECT||c.owner!==TEAM||c.owner_id!==TEAM_ID||c.project!==PROJECT||c.project_id!==PROJECT_ID||c.environment!=="production"||c.user_id!==undefined)return null;
  const n=Math.floor(now/1000),iat=c.iat,exp=c.exp,nbf=c.nbf;
  if(typeof iat!=="number"||typeof exp!=="number"||!Number.isSafeInteger(iat)||!Number.isSafeInteger(exp)||iat<=0||iat>n||exp<=n||exp-iat>3600||exp<=iat||n-iat>3600||(nbf!==undefined&&(typeof nbf!=="number"||!Number.isSafeInteger(nbf)||nbf>n||nbf>=exp)))return null;
+ if(exchange){
+ if(issuer!==exchange.issuer||c.jti!==exchange.jti||!obj(c.act)||c.act.aud!==AUDIENCE||c.act.iat!==exchange.actorIssuedAt||exp!==exchange.originalExpiry||iat<exchange.actorIssuedAt||n-iat>30)return null;
+ }else if(c.act!==undefined)return null;
  if(!obj(jwks)||!Array.isArray(jwks.keys)||jwks.keys.length>64)return null;
  const matches=jwks.keys.filter(x=>obj(x)&&x.kid===header.kid);
  if(matches.length!==1)return null;
