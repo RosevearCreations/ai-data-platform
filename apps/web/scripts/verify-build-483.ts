@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import {createHash,generateKeyPairSync,randomUUID,sign} from "node:crypto";
+import {readFileSync} from "node:fs";
+import {BUILD481_AUDIENCE,BUILD481_ISSUER,type Build481CredentialEvidence} from "../lib/build481-provider-exchange";
+import {verifyBuild483TrustReceipt,build483ReceiverKey} from "../lib/build483-receiver-policy";
+const n=Date.parse("2026-12-06T13:00:00Z"),h=(s:string)=>s.repeat(64),kp=generateKeyPairSync("ed25519"),spki=kp.publicKey.export({format:"der",type:"spki"}).toString("base64"),pin=build483ReceiverKey(spki)!.pin;
+const p:Build481CredentialEvidence={nativeDigest:h("a"),exchangeDigest:h("b"),keyDigest:h("c"),jtiDigest:h("d"),issuedAt:new Date(n-2000).toISOString(),expiresAt:new Date(n+60000).toISOString(),issuer:BUILD481_ISSUER,audience:BUILD481_AUDIENCE};
+const x={schema:"rosevear.comms.provider-trust-probe.v1",audience:"ai-data-platform",purpose:"PROVIDER_TRUST_PROBE_ONLY",challenge:h("e"),sourceRevisionContext:"a".repeat(40),brokerRevision:"b".repeat(40),exchangeDigest:p.exchangeDigest,jtiDigest:p.jtiDigest,receiverPin:pin,receiptId:randomUUID(),issuedAtMs:n-1000,expiresAtMs:n+10000,grantsCreated:0,customerDataIncluded:false,operationalAck:false};
+const packet=(payload:Record<string,unknown>)=>({payload,signature:sign(null,Buffer.from(JSON.stringify(Object.fromEntries(Object.keys(payload).sort().map(k=>[k,payload[k]])))),kp.privateKey).toString("base64url")});
+const check=(v:Record<string,unknown>)=>verifyBuild483TrustReceipt(packet(v),p,h("e"),x.sourceRevisionContext,x.brokerRevision,spki,n);
+assert.ok(check(x));
+for(const v of [{...x,challenge:h("f")},{...x,exchangeDigest:h("a")},{...x,jtiDigest:h("a")},{...x,grantsCreated:1},{...x,operationalAck:true},{...x,brokerRevision:"c".repeat(40)},{...x,expiresAtMs:n},{...x,receiverPin:h("f")}])assert.equal(check(v),null);
+assert.equal(build483ReceiverKey("invalid"),null);
+const db=readFileSync(new URL("../lib/build483-receiver-database.ts",import.meta.url),"utf8");assert.match(db,/ROSEVEAR_BUILD483_TRUST_PROBE_ENABLED!=="true"/);assert.match(db,/ACTIVE_V12_SIGNED/);assert.ok(db.indexOf("await recordBuild481ExchangeEvidence")<db.indexOf("await fetch(url"));assert.match(db,/redirect:"error"/);assert.match(db,/operationalAck:false/);assert.match(db,/READBACK_MISMATCH/);
+console.log("Build 483 provider trust receiver exact signed receipt, credential linkage, independent pin and no-grant boundaries: PASS");
