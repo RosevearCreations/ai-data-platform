@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {createHash,generateKeyPairSync,randomUUID,sign} from "node:crypto";
+import {generateKeyPairSync,randomUUID,sign} from "node:crypto";
 import {readFileSync} from "node:fs";
 import {BUILD481_AUDIENCE,BUILD481_ISSUER,type Build481CredentialEvidence} from "../lib/build481-provider-exchange";
 import {verifyBuild483TrustReceipt,build483ReceiverKey} from "../lib/build483-receiver-policy";
