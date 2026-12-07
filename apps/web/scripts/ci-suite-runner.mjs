@@ -51,6 +51,7 @@ const suites = {
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "build"], "production-equivalent web build"]
   ],
   legacy: [
+    ["pnpm", ["--filter", "@rosevear/ai-data-connector-sdk", "build"], "connector SDK build + tests before standalone historical audit"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "test"], "historical application verifier audit"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "db:verify"], "historical database verifier audit"]
   ]
