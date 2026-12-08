@@ -35,6 +35,11 @@ if (eventName === "schedule") {
     const committedMigration = /^db\/migrations\/(\d{4})_/;
 
     for (const file of changed) {
+      if (["apps/web/scripts/ci-suite-runner.mjs", "apps/web/scripts/ci-detect-legacy-impact.mjs", ".github/workflows/verify.yml", "packages/connector-sdk/package.json", "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml"].includes(file) || file.startsWith("packages/connector-sdk/src/")) {
+        legacyRequired = true;
+        reason = "historical audit infrastructure or SDK changed: " + file;
+        break;
+      }
       const buildMatch = file.match(legacyVerifier);
       if (buildMatch && Number(buildMatch[1]) <= 280) {
         legacyRequired = true;
