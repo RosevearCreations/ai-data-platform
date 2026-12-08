@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import {build493RecoveryCoverage} from "../lib/build493-backup-recovery";
+import {evaluateBuild418RecoveryRollback} from "../lib/master-cross-application-recovery-rollback";
+const empty=evaluateBuild418RecoveryRollback({build417SoftwareReleasePresent:true,nowIso:"2026-12-08T00:00:00Z"});
+const missing=build493RecoveryCoverage(empty);
+assert.equal(missing.denominator,7);
+assert.equal(missing.verifiedDatabaseRecovery,0);
+assert.equal(missing.verifiedRollback,0);
+assert.ok(missing.rows.every(r=>r.databaseRecovery==="MISSING"&&r.rollback==="MISSING"&&r.backupFreshness==="UNKNOWN"&&r.measuredRpoMinutes===null));
+const first=missing.rows[0]!.appId,slot=first+"::DATABASE_RECOVERY";
+const invalid=build493RecoveryCoverage({...empty,missingExerciseSlots:empty.missingExerciseSlots.filter(x=>x!==slot),invalidExerciseSlots:[slot]});
+assert.equal(invalid.rows[0]!.databaseRecovery,"INVALID");
+const verified=build493RecoveryCoverage({...empty,missingExerciseSlots:empty.missingExerciseSlots.filter(x=>x!==slot)});
+assert.equal(verified.verifiedDatabaseRecovery,1);
+assert.equal(verified.backupCertification,false);
+assert.equal(verified.automaticRestoreAuthorized,false);
+console.log("Build 493 recovery coverage and unknown backup evidence: PASS");
