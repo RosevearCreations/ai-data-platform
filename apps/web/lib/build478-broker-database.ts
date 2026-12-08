@@ -4,11 +4,12 @@ import {observeBuild477Identity} from "./build477-provider-database";
 import {BUILD478_TEST_ROUTE,parseBuild478Grant,build478Packet,digestBuild478Envelope,verifyBuild478Ack} from "./build478-broker-test";
 import {reconcileBuild479Enrollment} from "./build479-enrollment-database";
 const hold=(state:string)=>({state,operationalAck:false,liveBusinessDelivery:false});
-export async function runBuild478ScopedTest(providerToken:string|undefined){
+export async function runBuild478ScopedTest(providerToken:string|undefined,existingIdentityReceiptId?:string){
  // Explicit deployment configuration is a one-use grant, not an automatic business send.
  const g=parseBuild478Grant(process.env.ROSEVEAR_BUILD478_TEST_GRANT_JSON),key=process.env.ROSEVEAR_BUILD478_SOURCE_PRIVATE_KEY,token=process.env.ROSEVEAR_BUILD478_BROKER_TEST_TOKEN;
  if(process.env.VERCEL_ENV!=="production"||process.env.ROSEVEAR_BUILD478_TEST_ROUTE!==BUILD478_TEST_ROUTE||process.env.ROSEVEAR_BUILD482_PROVIDER_ENROLLMENT_ENABLED!=="true"||!providerToken||!g||!key||!token||token.length<32||token.length>2048)return hold("HOLD_BROKER_ROUTE_OR_SCOPED_GRANT_UNAVAILABLE");
- const identity=await observeBuild477Identity(providerToken,"PROTECTED_RUNTIME");
+ // A receipt observed in the same protected invocation can be reused; enrollment independently verifies its revision, phase, freshness and native token digest.
+ const identity=existingIdentityReceiptId?{state:"PROVIDER_SELF_IDENTITY_OBSERVED",receiptId:existingIdentityReceiptId}:await observeBuild477Identity(providerToken,"PROTECTED_RUNTIME");
  if(identity.state!=="PROVIDER_SELF_IDENTITY_OBSERVED"||!identity.receiptId)return hold("HOLD_FRESH_PROVIDER_IDENTITY_REQUIRED");
  const enrollment=await reconcileBuild479Enrollment(g,identity.receiptId,providerToken);if(!enrollment||enrollment.expiresAtMs<=Date.now())return hold("HOLD_BROKER_ENROLLMENT_PROOF_REQUIRED");
  const packet=build478Packet({...g,expiresAtMs:Math.min(g.expiresAtMs,enrollment.expiresAtMs)},key),id=randomUUID();
