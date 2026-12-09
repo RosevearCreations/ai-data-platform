@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import {forecastCashFlow,parseCashAmount} from "../lib/build497-cash-flow";
+const input={openingCents:100000,monthlyIncomeCents:200000,monthlyExpensesCents:230000,monthlyDebtCents:10000,reserveCents:50000,months:3,incomeChangePercent:0,expenseChangePercent:0};
+const result=forecastCashFlow(input);
+assert.equal(result.netCents,-40000);assert.equal(result.closingCents,-20000);assert.equal(result.firstReserveBreach,2);assert.equal(result.firstNegativeBalance,3);assert.equal(result.additionalFundingCents,70000);
+assert.equal(forecastCashFlow({...input,incomeChangePercent:20}).closingCents,100000);
+assert.equal(parseCashAmount("123.45"),12345);assert.equal(parseCashAmount("0"),0);
+for(const v of ["","-1","1e3","1.001",undefined,["1"]])assert.equal(parseCashAmount(v),null);
+assert.throws(()=>forecastCashFlow({...input,months:25}));
+assert.throws(()=>forecastCashFlow({...input,monthlyDebtCents:-1}));
+assert.throws(()=>forecastCashFlow({...input,incomeChangePercent:-101}));
+assert.equal(result.actualLedgerImported,false);
+console.log("Build 497 cash flow scenario and reserve risk calculations: PASS");
