@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
+import { build495BusinessIntelligence } from "@/lib/build495-business-intelligence";
 import { buildReportingStudio } from "@/lib/reporting-studio";
 import type { ReportingKpiKey } from "@/lib/reporting-studio-contract";
 
@@ -23,6 +24,8 @@ export default async function ReportingStudioPage({searchParams}:{searchParams:P
  const preset=model.presets.find(item=>item.id===params.preset)??model.presets[0];
  const allowed=new Set<ReportingKpiKey>(preset.kpis);
  const selected=model.workspaces.filter(item=>!params.workspace||item.workspaceId===params.workspace);
+ const bi=build495BusinessIntelligence(selected);
+ const rate=(n:number|null)=>n===null?"UNKNOWN":n.toFixed(1)+"%";
  const exportParams=new URLSearchParams();
  exportParams.set("format","csv");exportParams.set("preset",preset.id);if(params.workspace)exportParams.set("workspace",params.workspace);
  const jsonParams=new URLSearchParams(exportParams);jsonParams.set("format","json");
@@ -54,6 +57,7 @@ export default async function ReportingStudioPage({searchParams}:{searchParams:P
    </div>
   </section>
 
+  <section className="reviewQueue"><div className="sectionHeading"><div><p className="eyebrow">Build 495</p><h2>Business Intelligence Command Centre</h2></div></div><p>Authorized workspace scope: {bi.summary.workspaces}. Weighted collection success: {rate(bi.summary.collectionSuccessRate)}. Delivery acceptance: {rate(bi.summary.deliveryAcceptanceRate)}. Data quality: {rate(bi.summary.qualityRate)}.</p><p>Business revenue and source financial metrics are not imported. These are platform operational indicators, not business sales totals.</p><div className="reviewBatchList">{bi.rows.map(row=><article className="reviewBatchSummary" key={row.workspaceId}><h3>{row.name}</h3><p>Collection: {rate(row.collectionSuccessRate)} · Delivery: {rate(row.deliveryAcceptanceRate)} · Quality: {rate(row.qualityRate)}</p><p>Approved: {row.approvedCandidates} · Published: {row.publishedDatasets} · Activity: {row.activityEvents} · Exceptions: {row.exceptions}</p></article>)}</div></section>
   {selected.map(workspace=><section className="reviewQueue" key={workspace.workspaceId}>
    <div className="sectionHeading"><div><p className="eyebrow">{workspace.role} workspace · {preset.label}</p><h2>{workspace.workspaceName}</h2></div></div>
    <div className="reviewBatchList">
