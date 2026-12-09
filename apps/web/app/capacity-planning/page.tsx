@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
+import { build494CostScenario, parseCapacityRate } from "@/lib/build494-cost-intelligence";
 import { buildCapacityPlanningModel } from "@/lib/capacity-planning";
 import { buildProductionLearningReview } from "@/lib/production-learning-database";
 
@@ -24,7 +25,7 @@ function formatValue(value: number, unit: string) {
 export default async function CapacityPlanningPage({
   searchParams
 }: {
-  searchParams: Promise<{ scenario?: string }>;
+  searchParams: Promise<{ scenario?: string; storageRate?: string; providerRate?: string; eventRate?: string }>;
 }) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/sign-in?callbackUrl=%2Fcapacity-planning");
@@ -33,6 +34,7 @@ export default async function CapacityPlanningPage({
   const review = await buildProductionLearningReview(session.user.id);
   const model = buildCapacityPlanningModel(review.evidence, params.scenario);
 
+  const cost=build494CostScenario(model,{cadPerGiB:parseCapacityRate(params.storageRate)??undefined,cadPerProviderUnit:parseCapacityRate(params.providerRate)??undefined,cadPerThousandEvents:parseCapacityRate(params.eventRate)??undefined});
   return (
     <main className="shell reviewShell opsDeepScreen opsDeepScreen--management">
       <section className="hero reviewHero">
@@ -87,6 +89,19 @@ export default async function CapacityPlanningPage({
         </div>
       </section>
 
+      <section className="reviewQueue">
+        <div className="sectionHeading"><div><p className="eyebrow">Build 494</p><h2>Infrastructure cost scenarios (CAD)</h2></div></div>
+        <p>Enter your own rates. Estimates use recorded usage and the selected growth scenario, not a recurring billing period. Blank rates remain unknown.</p>
+        <form method="get" action="/capacity-planning">
+          <input type="hidden" name="scenario" value={model.scenario.id}/>
+          <label>CAD per GiB <input name="storageRate" type="number" min="0" max="999999" step="any" defaultValue={params.storageRate}/></label>
+          <label>CAD per provider unit <input name="providerRate" type="number" min="0" max="999999" step="any" defaultValue={params.providerRate}/></label>
+          <label>CAD per 1,000 integration events <input name="eventRate" type="number" min="0" max="999999" step="any" defaultValue={params.eventRate}/></label>
+          <button className="secondaryButton" type="submit">Calculate scenario</button>
+        </form>
+        <div className="reviewBatchList">{cost.metrics.map(m=><article key={m.label} className="reviewBatchSummary"><h3>{m.label}</h3><p>Current estimate: {m.currentCost===null?"UNKNOWN":m.currentCost.toFixed(2)+" CAD"}</p><p>Forecast estimate: {m.forecastCost===null?"UNKNOWN":m.forecastCost.toFixed(2)+" CAD"}</p></article>)}</div>
+        <p>Total forecast: {cost.forecastTotal===null?"Incomplete pricing":cost.forecastTotal.toFixed(2)+" CAD"}. No actual invoices imported.</p>
+      </section>
       {model.workspaces.map((workspace) => (
         <section className="reviewQueue" key={workspace.workspaceId}>
           <div className="sectionHeading">
