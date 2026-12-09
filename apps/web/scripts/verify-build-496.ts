@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import {build496FinancialCoverage} from "../lib/build496-financial-coverage";
+import {auditBuild464} from "../lib/build464-site12-paid-addon-audit";
+import {build452Site12Trace} from "../lib/build452-site12-trace";
+import {inspectBuild469} from "../lib/build469-rosie-handover";
+const none=build496FinancialCoverage(null,null);
+assert.equal(none.rows.length,4);assert.equal(none.sourceContractsObserved,0);
+assert.ok(none.rows.every(r=>r.observed===null));
+const partial=build496FinancialCoverage(auditBuild464(build452Site12Trace([])),inspectBuild469([]));
+assert.equal(partial.sourceContractsObserved,2);
+assert.equal(partial.rows[0]?.observed,0);
+assert.equal(partial.rows[2]?.observed,null);
+assert.equal(partial.consolidatedRevenue,null);
+assert.equal(partial.consolidatedProfit,null);
+assert.equal(partial.completeFinancialStatements,false);
+assert.equal(partial.ledgerMutation,false);
+console.log("Build 496 partial financial reconciliation coverage: PASS");
