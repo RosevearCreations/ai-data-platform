@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import {build494CostScenario,parseCapacityRate} from "../lib/build494-cost-intelligence";
+import type {CapacityPlanningModel} from "../lib/capacity-planning";
+const model={totals:{storageBytes:1073741824,providerUnits:10,integrationEvents:1000},forecastTotals:{storageBytes:2147483648,providerUnits:20,integrationEvents:2000}} as CapacityPlanningModel;
+assert.equal(build494CostScenario(model,{}).forecastTotal,null);
+assert.equal(build494CostScenario(model,{cadPerGiB:2,cadPerProviderUnit:0.5,cadPerThousandEvents:3}).forecastTotal,20);
+assert.equal(build494CostScenario(model,{cadPerGiB:0,cadPerProviderUnit:0,cadPerThousandEvents:0}).forecastTotal,0);
+assert.equal(build494CostScenario(model,{cadPerGiB:-1,cadPerProviderUnit:0,cadPerThousandEvents:0}).forecastTotal,null);
+for(const v of ["-1","NaN","Infinity","1e5","",undefined])assert.equal(parseCapacityRate(v),null);
+assert.equal(parseCapacityRate("0.125"),0.125);
+assert.equal(build494CostScenario(model,{}).actualBillingImported,false);
+console.log("Build 494 explicit CAD cost scenarios and incomplete pricing boundaries: PASS");
