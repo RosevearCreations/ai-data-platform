@@ -2,6 +2,7 @@ import {headers} from "next/headers";
 import Link from "next/link";
 import {redirect} from "next/navigation";
 import {auth} from "@/lib/auth";
+import {build493RecoveryCoverage} from "@/lib/build493-backup-recovery";
 import {readBuild418RecoveryRollback} from "@/lib/build418-recovery-rollback-database";
 
 export const dynamic="force-dynamic";
@@ -11,6 +12,7 @@ export default async function RecoveryRollbackCertificationPage(){
   const session=await auth.api.getSession({headers:await headers()});
   if(!session)redirect("/sign-in?callbackUrl=%2Frecovery-rollback-certification");
   const model=await readBuild418RecoveryRollback(session.user.id,new Date().toISOString());
+  const backup=build493RecoveryCoverage(model);
   return <main className="shell reviewShell masterInstrumentShell opsCommandScreen opsCommandScreen--status">
     <section className="hero reviewHero">
       <p className="eyebrow">Build 418 · Recovery & Rollback Certification</p>
@@ -44,6 +46,11 @@ export default async function RecoveryRollbackCertificationPage(){
       </div>
     </section>
 
+    <section className="reviewQueue">
+      <div className="sectionHeading"><div><p className="eyebrow">Build 493</p><h2>Backup and disaster recovery coverage</h2></div></div>
+      <p>Database recovery exercises: {backup.verifiedDatabaseRecovery}/{backup.denominator}. Verified rollback readiness: {backup.verifiedRollback}/{backup.denominator}. Backup age and recovery point objectives require separate source-owned backup receipts.</p>
+      <div className="masterGovernanceGrid">{backup.rows.map(row=><article key={row.appId} className="reviewBatchSummary"><h3>{row.appId}</h3><p>Database recovery: {row.databaseRecovery}</p><p>Rollback readiness: {row.rollback}</p><p>Backup freshness: {row.backupFreshness}</p></article>)}</div>
+    </section>
     <section className="reviewQueue">
       <div className="sectionHeading"><div>
         <p className="eyebrow">Coverage</p><h2>Seven applications × four recovery domains</h2>
