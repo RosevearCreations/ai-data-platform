@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import {build495BusinessIntelligence} from "../lib/build495-business-intelligence";
+import type {WorkspaceReport} from "../lib/reporting-studio-contract";
+const make=(id:string,n:number,d:number):WorkspaceReport=>({workspaceId:id,workspaceName:id,role:"owner",kpis:[],evidence:{collectionAttempts:d,collectionSuccesses:n,reviewExceptions:0,approvedCandidates:2,publishedDatasets:1,deliveryAccepted:n,deliveryExceptions:d-n,qualityAssessments:d,qualityHealthy:n,activityEvents:3,retentionBytes:0,providerUnits:0}});
+assert.equal(build495BusinessIntelligence([]).summary.collectionSuccessRate,null);
+const m=build495BusinessIntelligence([make("a",1,2),make("b",9,10)]);
+assert.equal(m.summary.collectionSuccessRate,83.3);
+assert.equal(m.summary.deliveryAcceptanceRate,83.3);
+assert.equal(m.rows[0]!.qualityRate,50);
+assert.equal(build495BusinessIntelligence([make("a",0,0)]).rows[0]!.qualityRate,null);
+assert.equal(build495BusinessIntelligence([make("a",3,2)]).rows[0]!.collectionSuccessRate,null);
+assert.equal(m.financialMetrics,null);
+assert.equal(build495BusinessIntelligence([make("a",1,2)]).summary.workspaces,1);
+console.log("Build 495 weighted authorized workspace KPIs and missing evidence boundaries: PASS");
