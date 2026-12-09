@@ -1,0 +1,7 @@
+import type {WorkspaceReport} from "./reporting-studio-contract";
+const ratio=(n:number,d:number)=>Number.isFinite(n)&&Number.isFinite(d)&&n>=0&&d>0&&n<=d?Math.round(n/d*1000)/10:null;
+export function build495BusinessIntelligence(workspaces:readonly WorkspaceReport[]){
+ const rows=workspaces.map(w=>{const e=w.evidence;return {workspaceId:w.workspaceId,name:w.workspaceName,collectionSuccessRate:ratio(e.collectionSuccesses,e.collectionAttempts),deliveryAcceptanceRate:ratio(e.deliveryAccepted,e.deliveryAccepted+e.deliveryExceptions),qualityRate:ratio(e.qualityHealthy,e.qualityAssessments),approvedCandidates:e.approvedCandidates,publishedDatasets:e.publishedDatasets,activityEvents:e.activityEvents,exceptions:e.reviewExceptions+e.deliveryExceptions};});
+ const sums=workspaces.reduce((s,w)=>{const e=w.evidence;return {attempts:s.attempts+e.collectionAttempts,successes:s.successes+e.collectionSuccesses,accepted:s.accepted+e.deliveryAccepted,rejected:s.rejected+e.deliveryExceptions,healthy:s.healthy+e.qualityHealthy,assessments:s.assessments+e.qualityAssessments};},{attempts:0,successes:0,accepted:0,rejected:0,healthy:0,assessments:0});
+ return {build:495,rows,summary:{workspaces:rows.length,collectionSuccessRate:ratio(sums.successes,sums.attempts),deliveryAcceptanceRate:ratio(sums.accepted,sums.accepted+sums.rejected),qualityRate:ratio(sums.healthy,sums.assessments)},financialMetrics:null,sourceBusinessRevenueImported:false};
+}
