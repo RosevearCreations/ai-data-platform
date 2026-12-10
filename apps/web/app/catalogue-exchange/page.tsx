@@ -7,6 +7,8 @@ import { listCatalogueExchangeForUser } from "@/lib/catalogue-exchange-database"
 import { HelpInfo } from "../help/HelpInfo";
 import { CatalogueExchangeConsole } from "./CatalogueExchangeConsole";
 
+import {catalogueCoverage} from "@/lib/build498-procurement";
+import ProcurementPlanner from "./ProcurementPlanner";
 export const dynamic = "force-dynamic";
 
 export default async function CatalogueExchangePage() {
@@ -81,6 +83,8 @@ export default async function CatalogueExchangePage() {
         </p>
       </section>
 
+      <section className="reviewQueue"><h2>Cross-business catalogue coverage</h2><p>Latest distinct catalogue identities within the authorized 500-record window. Catalogue records are not stock balances or supplier invoices.</p><div className="reviewBatchList">{catalogueCoverage(model.items).map(row=><article key={row.app} className="reviewBatchSummary"><h3>{row.app}</h3><p>Catalogue records: {row.catalogueRecords} · Product records: {row.productRecords}</p><p>Stock quantity and supplier expenditure: UNKNOWN</p></article>)}</div></section>
+      <ProcurementPlanner/>
       <CatalogueExchangeConsole
         model={{
           workspaces: model.workspaces.map((workspace) => ({
