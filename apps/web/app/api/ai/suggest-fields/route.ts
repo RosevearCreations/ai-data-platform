@@ -1,7 +1,7 @@
+import {masterGatewayConfig,requestMasterGateway} from "@/lib/build500-master-ai-gateway";
 import { headers } from "next/headers";
 
 import {
-  DEFAULT_AI_SUGGESTION_MODEL,
   deterministicSuggestions,
   estimateGatewayCost,
   parseSuggestionRequest,
@@ -97,15 +97,13 @@ export async function POST(request: Request) {
     );
   }
 
-  const apiKey = process.env.AI_GATEWAY_API_KEY;
+  const config = masterGatewayConfig();
 
-  if (!apiKey) {
+  if (!config) {
     return Response.json(deterministicSuggestions(parsedRequest));
   }
 
-  const model =
-    process.env.AI_SUGGESTION_MODEL?.trim() ||
-    DEFAULT_AI_SUGGESTION_MODEL;
+  const model = config.model;
 
   const context = {
     intent: parsedRequest.intent,
@@ -132,35 +130,7 @@ export async function POST(request: Request) {
   let gatewayResponse: Response;
 
   try {
-    gatewayResponse = await fetch(
-      "https://ai-gateway.vercel.sh/v1/chat/completions",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          model,
-          messages: [
-            {
-              role: "user",
-              content: prompt
-            }
-          ],
-          max_tokens: 2400,
-          response_format: {
-            type: "json_schema",
-            json_schema: {
-              name: "ai_data_field_suggestions",
-              strict: true,
-              schema: suggestionJsonSchema
-            }
-          }
-        }),
-        signal: AbortSignal.timeout(25_000)
-      }
-    );
+    gatewayResponse = await requestMasterGateway({purpose:"suggestFields",prompt,schema:suggestionJsonSchema,config});
   } catch (error) {
     const fallback = deterministicSuggestions(parsedRequest);
 
