@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import {build499JourneyAnalytics} from "../lib/build499-journey-analytics";
+import {build452Site12Trace} from "../lib/build452-site12-trace";
+import {inspectBuild468} from "../lib/build468-rosie-booking-parity";
+const sources={camp:null,yw:null,booking:null,handover:null};
+const empty=build499JourneyAnalytics([],sources);
+assert.equal(empty.apps.length,4);
+assert.ok(empty.metrics.every(m=>m.count===null));
+const row={source_app:"ICAMP",observed_outcome:"DEMONSTRATED",release_sha:"a",role_name:"GUEST",device_class:"MOBILE"};
+const m=build499JourneyAnalytics([row,{...row,observed_outcome:"FAILED"},{...row,source_app:"YARD_WORKERS"}],{...sources,camp:build452Site12Trace([]),booking:inspectBuild468([])});
+assert.equal(m.apps[0]?.reportedAttempts,2);
+assert.equal(m.apps[0]?.failed,1);
+assert.equal(m.apps[0]?.independentSuccessRate,null);
+assert.equal(m.metrics[0]?.count,0);
+assert.equal(m.metrics.find(x=>x.app==="DEVIL_N_DOVE")?.count,null);
+assert.equal(m.independentCertification,false);
+assert.equal(m.customerDataMutated,false);
+console.log("Build 499 scoped journey analytics and missing customer evidence boundaries: PASS");
