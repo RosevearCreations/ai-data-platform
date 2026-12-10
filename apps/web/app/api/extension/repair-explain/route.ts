@@ -1,7 +1,7 @@
+import {masterGatewayConfig,requestMasterGateway} from "@/lib/build500-master-ai-gateway";
 import { createHash } from "node:crypto";
 
 import {
-  defaultRepairModel,
   deterministicRepairExplanation,
   estimateGatewayCost,
   parseRepairExplanationRequest,
@@ -104,12 +104,12 @@ export async function POST(request: Request) {
     );
   }
 
-  const apiKey = process.env.AI_GATEWAY_API_KEY;
-  if (!apiKey) {
+  const config = masterGatewayConfig();
+  if (!config) {
     return Response.json(deterministicRepairExplanation(parsed));
   }
 
-  const model = defaultRepairModel();
+  const model = config.model;
   const prompt = [
     "You explain and rank deterministic CSS selector repair candidates.",
     "You MUST rank only the supplied candidate IDs.",
@@ -130,30 +130,7 @@ export async function POST(request: Request) {
 
   let response: Response;
   try {
-    response = await fetch(
-      "https://ai-gateway.vercel.sh/v1/chat/completions",
-      {
-        method: "POST",
-        headers: {
-          Authorization: "Bearer " + apiKey,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          model,
-          messages: [{ role: "user", content: prompt }],
-          max_tokens: 1500,
-          response_format: {
-            type: "json_schema",
-            json_schema: {
-              name: "recipe_repair_candidate_ranking",
-              strict: true,
-              schema: repairExplanationSchema
-            }
-          }
-        }),
-        signal: AbortSignal.timeout(20_000)
-      }
-    );
+    response = await requestMasterGateway({purpose:"repairExplain",prompt,schema:repairExplanationSchema,config});
   } catch (reason) {
     const fallback = deterministicRepairExplanation(parsed);
     return Response.json({
