@@ -1,0 +1,14 @@
+"use client";
+import {useState} from "react";
+import {forecastCashFlow,parseCashAmount} from "@/lib/build497-cash-flow";
+const fields=[["opening","Opening cash"],["income","Expected monthly receipts"],["expenses","Monthly operating expenses"],["debt","Monthly debt and other commitments"],["reserve","Minimum cash reserve"]] as const;
+const money=(c:number)=>new Intl.NumberFormat("en-CA",{style:"currency",currency:"CAD"}).format(c/100);
+export default function CashFlowForecast(){
+ const [values,setValues]=useState({opening:"",income:"",expenses:"",debt:"",reserve:""});
+ const [months,setMonths]=useState(12);
+ const [incomeChange,setIncomeChange]=useState(0);
+ const [expenseChange,setExpenseChange]=useState(0);
+ const parsed=fields.map(([key])=>parseCashAmount(values[key]));
+ const result=parsed.every((v):v is number=>v!==null)?forecastCashFlow({openingCents:parsed[0]!,monthlyIncomeCents:parsed[1]!,monthlyExpensesCents:parsed[2]!,monthlyDebtCents:parsed[3]!,reserveCents:parsed[4]!,months,incomeChangePercent:incomeChange,expenseChangePercent:expenseChange}):null;
+ return <section className="reviewQueue"><h2>Build 497 · Cash flow and budget forecasting</h2><p>Private, unsaved CAD planning scenario. Enter expected cash receipts and cash payments, not accrued sales. No source ledger balance is assumed.</p><div className="reviewBatchList">{fields.map(([key,label])=><label key={key}>{label} (CAD)<input type="text" inputMode="decimal" value={values[key]} onChange={e=>setValues(v=>({...v,[key]:e.target.value}))}/></label>)}</div><label>Forecast horizon <select value={months} onChange={e=>setMonths(Number(e.target.value))}>{[3,6,12,24].map(n=><option key={n} value={n}>{n} months</option>)}</select></label><label>Receipt scenario <select value={incomeChange} onChange={e=>setIncomeChange(Number(e.target.value))}>{[-30,-15,0,15,30].map(n=><option key={n} value={n}>{n}%</option>)}</select></label><label>Expense scenario <select value={expenseChange} onChange={e=>setExpenseChange(Number(e.target.value))}>{[-15,0,10,20,30].map(n=><option key={n} value={n}>{n}%</option>)}</select></label>{result?<><p>Monthly net: {money(result.netCents)} · Closing balance: {money(result.closingCents)} · Additional funding to maintain reserve: {money(result.additionalFundingCents)}</p><p>First below-reserve month: {result.firstReserveBreach??"None"} · First negative month: {result.firstNegativeBalance??"None"}</p><div className="reviewBatchList">{result.rows.map(r=><article key={r.month} className="reviewBatchSummary"><h3>Month {r.month}</h3><p>Opening: {money(r.openingCents)} · Receipts: {money(r.incomeCents)} · Expenses: {money(r.expensesCents)} · Commitments: {money(r.debtCents)} · Closing: {money(r.closingCents)}</p><p>Reserve shortfall: {money(r.reserveGapCents)}</p></article>)}</div></>:<p>Enter valid non-negative amounts for every field; use 0 for confirmed zero values.</p>}</section>;
+}
