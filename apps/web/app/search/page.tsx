@@ -3,6 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
+import { searchKnowledgePassages } from "@/lib/build501-knowledge-passages";
+import { HELP_TOPICS } from "../help/help-content";
 import {
   UNIFIED_SEARCH_SCOPES,
   buildUnifiedCrossModuleSearch,
@@ -52,6 +54,7 @@ export default async function UnifiedSearchPage({
   const query = stringParam(params.q).slice(0, 120);
   const scope = normalizeUnifiedSearchScope(stringParam(params.scope));
   const model = await buildUnifiedCrossModuleSearch(session.user.id, { query, scope });
+  const passages = scope === "all" || scope === "help" ? searchKnowledgePassages(model.query, HELP_TOPICS) : [];
   const currentQuery = new URLSearchParams();
   if (model.query) currentQuery.set("q", model.query);
   if (scope !== "all") currentQuery.set("scope", scope);
@@ -138,6 +141,7 @@ export default async function UnifiedSearchPage({
             <span>{model.total} match{model.total === 1 ? "" : "es"} across authorized search sources</span>
           </section>
 
+          {(scope === "all" || scope === "help") && <section className="reviewQueue" aria-label="Knowledge document passages"><h2>Build 501 · Knowledge and document intelligence</h2><p>Exact passages from the built-in help documentation. These are ranked keyword matches, not AI-generated answers or live peer document searches.</p>{passages.length ? <div className="reviewBatchList">{passages.map(p=><article key={p.id} className="reviewBatchSummary"><h3>{p.title}</h3><p>{p.section}{p.index ? " "+p.index : ""}</p><blockquote>{p.excerpt}</blockquote><Link href={p.href}>Open source documentation</Link></article>)}</div>:<p>No matching documentation passages.</p>}</section>}
           {model.results.length ? (
             <div className="unifiedSearchResults" aria-label="Unified search results">
               {model.results.map((item) => (
