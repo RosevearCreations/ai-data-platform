@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import {ownerApplicationDirectory,OWNER_WORK_AREAS} from "../lib/build505-owner-navigation";
+import {MASTER_SHELL_SOURCE_IDS,MASTER_SHELL_CONTROL_PLANE_IDS} from "../lib/master-shell-contract-v1";
+const apps=ownerApplicationDirectory();
+assert.equal(apps.length,7);assert.equal(new Set(apps.map(a=>a.id)).size,7);
+assert.deepEqual(apps.map(a=>a.id).sort(),[...MASTER_SHELL_SOURCE_IDS,...MASTER_SHELL_CONTROL_PLANE_IDS].sort());
+assert.equal(apps.filter(a=>a.group==="master").length,3);
+assert.equal(apps.filter(a=>a.group==="business").length,4);
+assert.ok(apps.every(a=>a.href.startsWith("/")&&!a.href.startsWith("//")));
+assert.equal(apps.find(a=>a.id==="yw")?.href,"/master-application-inventory#source-yw");
+assert.equal(new Set(OWNER_WORK_AREAS.map(a=>a.href)).size,OWNER_WORK_AREAS.length);
+console.log("Build 505 exact seven-app directory and safe work-area navigation: PASS");
