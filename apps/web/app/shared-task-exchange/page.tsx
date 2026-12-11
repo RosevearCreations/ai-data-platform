@@ -44,6 +44,7 @@ export default async function SharedTaskExchangePage() {
           creating tasks inside peer applications.
         </p>
         <div className="heroActions">
+          <Link className="secondaryButton" href="/unified-work-queue">Unified work queue</Link>
           <Link className="secondaryButton" href="/attention">Attention center</Link>
           <Link className="secondaryButton" href="/event-recovery">Recovery console</Link>
           <Link className="secondaryButton" href="/notification-consent">Notification &amp; consent</Link>
