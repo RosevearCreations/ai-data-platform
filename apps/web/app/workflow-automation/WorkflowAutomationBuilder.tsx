@@ -112,6 +112,11 @@ export function WorkflowAutomationBuilder({model}:{model:Model}){
   const [reviewReasons,setReviewReasons]=useState<Record<string,string>>({});
   const [busy,setBusy]=useState("");
   const [message,setMessage]=useState("");
+  const [sampleSource,setSampleSource]=useState(model.applications[0]??"");
+  const [sampleEnvironment,setSampleEnvironment]=useState("nonproduction");
+  const [sampleTenant,setSampleTenant]=useState("");
+  const [sampleEvent,setSampleEvent]=useState("");
+  const [preview,setPreview]=useState("");
 
   const sameApp=
     Boolean(sourceApplicationId) &&
@@ -167,6 +172,16 @@ export function WorkflowAutomationBuilder({model}:{model:Model}){
     }finally{
       setBusy("");
     }
+  }
+
+  async function previewRule(){
+    setBusy("preview");setPreview("");
+    try{
+      const payload=await api({action:"preview-rule",workspaceId,name,sourceApplicationId:sourceApplicationId||null,destinationApplicationId,environment,tenantId:tenantId||null,eventTypes:eventTypes.split(",").map(item=>item.trim()).filter(Boolean),actionKind,actionConfig:actionConfig(),supersedesRuleId:supersedesRuleId||null,sample:{sourceApplicationId:sampleSource,environment:sampleEnvironment,tenantId:sampleTenant||null,eventType:sampleEvent}});
+      const result=payload.result;
+      setPreview(result.matches?"MATCH — would prepare "+result.actionKind+" if approved and published through the authorized event bus. No action executed.":"NO MATCH — "+result.reasons.join(", "));
+    }catch(error){setPreview(error instanceof Error?error.message:"Preview failed.");}
+    finally{setBusy("");}
   }
 
   async function createRule(){
@@ -347,6 +362,12 @@ export function WorkflowAutomationBuilder({model}:{model:Model}){
             </select>
           </label>
         </div>
+        <section className="dataQualityPolicyNote"><h3>Build 502 · Workflow dry run</h3><p>Test the current draft against a hypothetical event before saving it. Preview assumes approval for matching only; it does not approve, publish, save or execute anything.</p><div className="formGrid">
+          <label>Sample event source<select value={sampleSource} onChange={e=>{setSampleSource(e.target.value);setPreview("");}}>{model.applications.map(app=><option key={app} value={app}>{app}</option>)}</select></label>
+          <label>Sample environment<select value={sampleEnvironment} onChange={e=>{setSampleEnvironment(e.target.value);setPreview("");}}><option value="nonproduction">nonproduction</option><option value="production">production</option></select></label>
+          <label>Sample tenant<input value={sampleTenant} onChange={e=>{setSampleTenant(e.target.value);setPreview("");}}/></label>
+          <label>Sample event type<input value={sampleEvent} onChange={e=>{setSampleEvent(e.target.value);setPreview("");}}/></label>
+        </div><button className="secondaryButton" disabled={Boolean(busy)||sameApp||!sampleEvent.trim()} onClick={previewRule}>{busy==="preview"?"Simulating…":"Simulate draft"}</button>{preview&&<p role="status">Last simulation: {preview}</p>}</section>
         {sameApp?<p className="barcodeMessage">Source and destination applications must differ for a cross-app rule.</p>:null}
         <div className="heroActions">
           <button
