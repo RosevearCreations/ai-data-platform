@@ -44,6 +44,7 @@ export default async function SharedSchedulingPage() {
           write into a peer application calendar.
         </p>
         <div className="heroActions">
+          <Link className="secondaryButton" href="/scheduling-forecast">Predictive scheduling forecast</Link>
           <Link className="secondaryButton" href="/shared-task-exchange">Shared tasks</Link>
           <Link className="secondaryButton" href="/data-contracts">Data contracts</Link>
           <Link className="secondaryButton" href="/notification-consent">Notification &amp; consent</Link>
