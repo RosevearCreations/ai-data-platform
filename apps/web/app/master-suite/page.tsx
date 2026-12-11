@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { ServerModuleControlPanel } from "@/components/server-module-control-panel";
 import { ServerShellThemeAcceptancePanel } from "@/components/server-shell-theme-acceptance-panel";
 import { auth } from "@/lib/auth";
+import {ownerApplicationDirectory,OWNER_WORK_AREAS} from "@/lib/build505-owner-navigation";
 import { buildMasterShellCommandCenter } from "@/lib/master-shell-command-center";
 import {
   MASTER_INSTRUMENT_CHILD_SHELLS,
@@ -50,8 +51,8 @@ export default async function MasterSuitePage() {
   return (
     <main className="shell reviewShell masterInstrumentShell opsCommandScreen opsCommandScreen--status">
       <section className="hero reviewHero">
-        <p className="eyebrow">Build 426 · Rosevear Server Shell</p>
-        <h1>Live Runtime Operations, Seven-Source Transport & Statistical Rollups</h1>
+        <p className="eyebrow">Build 505 · Rosevear Server Shell</p>
+        <h1>Unified Owner Command Centre</h1>
         <p className="lead">
           AI Data Platform is the outer Rosevear Server Shell. Data & Intelligence,
           AI/Home/Automation and Communications/Operations now present as three
@@ -59,6 +60,8 @@ export default async function MasterSuitePage() {
           source identity and operational authority boundaries. Module control intents
           are audited in the cloud and executed only by the protected Windows host.
         </p>
+        <div className="heroActions"><Link className="primaryLink" href="/unified-work-queue">Today's work</Link><Link className="secondaryButton" href="/master-sysop">Sysop</Link><Link className="secondaryButton" href="/master-health">Master health</Link></div>
+        <details><summary>Advanced technical and historical controls</summary>
         <div className="heroActions">
           <Link className="secondaryButton" href="/master-shell-command-center">
             Data & Intelligence
@@ -151,8 +154,11 @@ export default async function MasterSuitePage() {
             Schema & Endpoint Drift Observatory
           </Link>
         </div>
+        </details>
       </section>
 
+      <section className="reviewQueue" aria-labelledby="owner-work-areas"><h2 id="owner-work-areas">Work areas</h2><div className="masterGovernanceGrid">{OWNER_WORK_AREAS.map(a=><article className="reviewBatchSummary" key={a.href}><h3><Link href={a.href}>{a.label}</Link></h3><p>{a.description}</p></article>)}</div></section>
+      <section className="reviewQueue" aria-labelledby="owner-applications"><h2 id="owner-applications">Seven applications</h2><p>Open the governed local oversight view. Links do not sign in to peer applications or transfer their permissions.</p>{(["master","business"] as const).map(group=><div key={group}><h3>{group==="master"?"Three coordination masters":"Four business applications"}</h3><div className="masterGovernanceGrid">{ownerApplicationDirectory().filter(a=>a.group===group).map(a=><article className="reviewBatchSummary" key={a.id}><h4><Link href={a.href}>{a.label}</Link></h4><p>{a.description}</p></article>)}</div></div>)}</section>
       <section className="reviewSummary" aria-label="Master module fusion summary">
         <div className="commandMetrics">
           <article>

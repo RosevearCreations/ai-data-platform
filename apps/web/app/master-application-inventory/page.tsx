@@ -131,7 +131,7 @@ export default async function MasterApplicationInventoryPage() {
 
         <div className="reviewBatchList">
           {model.applications.map((app) => (
-            <article className="reviewBatchSummary" key={app.sourceId}>
+            <article className="reviewBatchSummary" key={app.sourceId} id={"source-"+app.sourceId}>
               <span className="reviewStatus">
                 {app.applicationState.effectiveStatus} ·{" "}
                 {app.applicationState.freshness}
