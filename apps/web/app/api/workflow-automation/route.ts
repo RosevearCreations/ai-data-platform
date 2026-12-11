@@ -1,6 +1,8 @@
 import { headers } from "next/headers";
 
 import { auth } from "@/lib/auth";
+import { listWorkspacesForUser } from "@/lib/database";
+import { previewWorkflowDraft } from "@/lib/build502-workflow-preview";
 import {
   createWorkflowAutomationRule,
   evaluateRecentWorkflowAutomation,
@@ -45,6 +47,11 @@ export async function POST(request:Request){
     const body=await request.json();
     const action=String(body.action??"");
 
+    if(action==="preview-rule"){
+      const workspaces=await listWorkspacesForUser(id);
+      if(!workspaces.some(w=>w.id===body.workspaceId&&(w.role==="owner"||w.role==="admin")))return Response.json({error:"workspace_admin_required"},{status:403});
+      return Response.json({result:previewWorkflowDraft(body,body.sample)},{headers:{"Cache-Control":"no-store"}});
+    }
     if(action==="create-rule"){
       const result=await createWorkflowAutomationRule(id,{
         workspaceId:body.workspaceId,
