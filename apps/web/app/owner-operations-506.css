@@ -1,0 +1,77 @@
+/* Build 506: scoped owner operations reflow and touch navigation. */
+.ownerOperations506 {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.ownerOperations506 :is(.reviewQueue,.reviewBatchSummary,.hero,.heroActions,.masterGovernanceGrid,.masterFusionGrid) {
+  min-width: 0;
+  max-width: 100%;
+}
+.ownerOperations506 .ownerWorkGrid506 {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: .85rem;
+}
+.ownerOperations506 :is(.ownerWorkGrid506 > article,.workQueueCard506) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  min-width: 0;
+  gap: .5rem;
+}
+.ownerOperations506 :is(.ownerWorkGrid506 h3,.ownerWorkGrid506 h4,.workQueueCard506 h3) {
+  margin: 0;
+}
+.ownerOperations506 :is(.heroActions a,.ownerWorkGrid506 a,.workQueueCard506 > a,.ownerJump506 a,.ownerDisclosure506 > summary) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  box-sizing: border-box;
+  padding: .55rem .75rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+  scroll-margin-block: 6rem;
+}
+.ownerOperations506 .ownerDisclosure506 > summary {
+  display: list-item;
+  cursor: pointer;
+}
+.ownerOperations506 :is(a,button,summary,select,input):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.ownerOperations506 .ownerJump506 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.ownerOperations506 :is(.ownerWorkGrid506 a,.workQueueCard506 > a) {
+  width: 100%;
+}
+.ownerOperations506 [aria-current="page"] {
+  border: 2px solid currentColor;
+  font-weight: 700;
+}
+.ownerOperations506 :is(h2[id],section[id]) {
+  scroll-margin-top: 6rem;
+}
+@media (max-width: 1050px) {
+  .ownerOperations506 .ownerWorkGrid506 {grid-template-columns: repeat(2,minmax(0,1fr));}
+}
+@media (max-width: 680px) {
+  .ownerOperations506 .ownerWorkGrid506 {grid-template-columns: minmax(0,1fr);}
+  .ownerOperations506 :is(.heroActions,.ownerJump506) {display: grid;grid-template-columns: minmax(0,1fr);}
+  .ownerOperations506 :is(.heroActions a,.ownerJump506 a) {width:100%;max-width:100%;}
+}
+@media (prefers-reduced-motion: reduce) {
+  .ownerOperations506 :is(a,button,summary) {transition: none;animation: none;scroll-behavior:auto;}
+}
+@media (forced-colors: active) {
+  .ownerOperations506 :is(a,button,summary):focus-visible {outline:3px solid Highlight;}
+  .ownerOperations506 [aria-current="page"] {border:2px solid CanvasText;}
+}
