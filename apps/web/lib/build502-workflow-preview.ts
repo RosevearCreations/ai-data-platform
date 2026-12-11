@@ -1,4 +1,4 @@
-import {normalizeWorkflowAutomationRuleInput,normalizeWorkflowAutomationApplication,normalizeWorkflowAutomationTenant,workflowAutomationRuleMatches,workflowAutomationActionHref,type WorkflowAutomationRuleInput} from "./workflow-automation-core";
+import {normalizeWorkflowAutomationRuleInput,normalizeWorkflowAutomationApplication,normalizeWorkflowAutomationTenant,workflowAutomationRuleMatches,workflowAutomationActionHref} from "./workflow-automation-core";
 import {safeWebhookEventType} from "./webhook-gateway-core";
 export function previewWorkflowDraft(ruleInput:Parameters<typeof normalizeWorkflowAutomationRuleInput>[0],sample:unknown){
  const rule=normalizeWorkflowAutomationRuleInput(ruleInput);
