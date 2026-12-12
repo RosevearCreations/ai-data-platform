@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import {createRequire} from "node:module";
+const require=createRequire(import.meta.url);
+const {checkReadback}=require("../../../.github/scripts/aidp-production-readback.cjs");
+const sha="a".repeat(40),challenge="b".repeat(32);
+const payload={schema:"aidp.production-readback.v1",challenge,projectId:"prj_c77qYbWkCLnC2XcfZupHh3ITo1HF",deploymentId:"dpl_example123",commitSha:sha,branch:"main",environment:"production",databaseReady:true,ready:true};
+const good={expectedSha:sha,mainAfter:sha,statuses:[{context:"Vercel",state:"success",target_url:"https://vercel.com/johns-projects-8f256ece/ai-data-platform/example123"}],payload,challenge,httpStatus:200,cacheControl:"no-store, max-age=0"};
+assert.equal(checkReadback(good).state,"GREEN");
+assert.equal(checkReadback(good).operationalCertification,false);
+for(const change of [{mainAfter:"c".repeat(40)},{httpStatus:503},{cacheControl:"public"},{statuses:[]},{statuses:[{...good.statuses[0],state:"pending"}]},{statuses:[{...good.statuses[0],target_url:"https://other.invalid/example123"}]},{payload:{...payload,challenge:"c".repeat(32)}},{payload:{...payload,commitSha:"c".repeat(40)}},{payload:{...payload,projectId:"prj_other"}},{payload:{...payload,deploymentId:"dpl_other"}},{payload:{...payload,environment:"preview"}},{payload:{...payload,databaseReady:false}}])assert.notEqual(checkReadback({...good,...change}).state,"GREEN");
+console.log("Build 510 exact production readback and failure boundaries: PASS");
