@@ -1,0 +1,32 @@
+name: AIDP Authorized Release Promotion
+on:
+  workflow_run:
+    workflows: ["Verify"]
+    types: [completed]
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+  actions: read
+concurrency:
+  group: aidp-authorized-release-promotion
+  cancel-in-progress: false
+jobs:
+  promote:
+    if: github.repository == 'RosevearCreations/ai-data-platform' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout trusted main coordinator only
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Promote one exact owner-authorized pair
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const coordinator = require('./.github/scripts/aidp-release-promoter.cjs');
+            await coordinator.coordinate({github,context,core});
