@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import {assessJourney507,JOURNEY_STAGES,type JourneyRelease} from "../lib/build507-journey-certification";
+const now=new Date("2026-12-11T12:00:00Z"),sha="a".repeat(40);
+const release:JourneyRelease={sourceRevision:sha,branch:"main",deploymentStatus:"GREEN",freshness:"FRESH",observedAt:"2026-12-10T00:00:00Z",expiresAt:"2026-12-12T00:00:00Z"};
+const rows=JOURNEY_STAGES.ICAMP.map(([key,role],i)=>({source_app:"ICAMP",journey_key:"E2E_"+key,release_sha:sha,role_name:role,attempt_key:"synthetic_run",device_class:"DESKTOP",device_mode:"API_TEST",observed_outcome:"DEMONSTRATED",evidence_ref:"fixture:test"+i,observed_at:new Date(Date.parse("2026-12-11T00:00:00Z")+i*60000).toISOString(),recorded_at:now.toISOString()}));
+const assess=(r:typeof rows,rel:JourneyRelease=release)=>assessJourney507(r,{ICAMP:rel},now)[0]!;
+assert.equal(assessJourney507([],{},now).length,4);
+assert.equal(assess(rows).reportedCompleteRuns,1);assert.equal(assess(rows).independentlyCertified,false);
+assert.equal(assess(rows.slice(1)).reportedCompleteRuns,0);
+assert.equal(assess(rows.map((r,i)=>i===2?{...r,attempt_key:"different_run"}:r)).reportedCompleteRuns,0);
+assert.equal(assess(rows.map((r,i)=>i===2?{...r,release_sha:"b".repeat(40)}:r)).reportedCompleteRuns,0);
+assert.equal(assess(rows.map((r,i)=>i===2?{...r,observed_outcome:"FAILED"}:r)).reportedCompleteRuns,0);
+assert.equal(assess(rows.map((r,i)=>i===2?{...r,observed_at:"2026-12-10T01:00:00Z"}:r)).reportedCompleteRuns,0);
+assert.equal(assess([...rows,{...rows[0]!,device_class:"MOBILE"}]).reportedCompleteRuns,0);
+assert.equal(assess(rows,{...release,expiresAt:"2026-12-11T01:00:00Z"}).status,"RELEASE_EVIDENCE_MISSING");
+console.log("Build 507 synthetic correlation, release freshness, ordered stage and negative-case regression: PASS");
