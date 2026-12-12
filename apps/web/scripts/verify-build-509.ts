@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import {build509Maturity} from "../lib/build509-maturity";
+import {evaluateBuild424} from "../lib/master-operational-maturity-closure";
+import {evaluateBuild425} from "../lib/master-live-operational-evidence-control-plane";
+import {evaluateBuild418RecoveryRollback} from "../lib/master-cross-application-recovery-rollback";
+const now=new Date("2026-12-12T12:00:00Z"),nowIso=now.toISOString();
+const unknown=build509Maturity({maturity:null,operational:null,signed:null,recovery:null},now);
+assert.equal(unknown.rows.length,7);assert.equal(unknown.localCoverage.total,42);assert.equal(unknown.localCoverage.unknown,42);assert.equal(unknown.signedTransportCount,null);assert.equal(unknown.overallCompletionPercent,null);
+const receipt={appId:"icamp",receiptId:"fixture",sourceCommit:"a".repeat(40),recordedAt:"2026-12-12T11:59:00Z",expiresAt:"2026-12-12T12:05:00Z",signedVerified:true,challengeWindowActive:true,transportVerified:true};
+const base={maturity:evaluateBuild424({nowIso}),operational:evaluateBuild425({nowIso}),recovery:evaluateBuild418RecoveryRollback({build417SoftwareReleasePresent:true,nowIso}),signed:{checkedAt:nowIso,rows:[receipt]}};
+const m=build509Maturity(base,now);assert.equal(m.localCoverage.missing,42);assert.equal(m.signedTransportCount,1);assert.equal(m.liveAcceptanceCount,0);assert.equal(m.independentSuiteCertification,false);assert.equal(m.rows.find(r=>r.appId==="icamp")?.sourceRevisionIsCurrentMain,false);
+assert.equal(build509Maturity({...base,signed:{checkedAt:nowIso,rows:[{...receipt,transportVerified:false}]}},now).signedTransportCount,0);
+assert.equal(build509Maturity({...base,signed:{checkedAt:nowIso,rows:[{...receipt,expiresAt:"2026-12-12T11:59:30Z"}]}},now).signedTransportCount,0);
+console.log("Build 509 seven-app current evidence coverage and unknown boundaries: PASS");
