@@ -1,0 +1,31 @@
+name: AIDP Exact Production Readback
+on:
+  workflow_run:
+    workflows: ["AIDP Authorized Release Promotion"]
+    types: [completed]
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  statuses: read
+concurrency:
+  group: aidp-production-readback
+  cancel-in-progress: false
+jobs:
+  readback:
+    if: github.repository == 'RosevearCreations/ai-data-platform'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout trusted main readback only
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Verify exact production domain, provider status and runtime
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const readback = require('./.github/scripts/aidp-production-readback.cjs');
+            await readback.run({github,context,core});
