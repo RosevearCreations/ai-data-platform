@@ -1,24 +1,27 @@
-import {headers} from "next/headers";import Link from "next/link";import {redirect} from "next/navigation";import {auth} from "@/lib/auth";import {readBuild424ForUser} from "@/lib/build424-database";
+import {headers} from "next/headers";
+import {redirect} from "next/navigation";
+import Link from "next/link";
+import {auth} from "@/lib/auth";
+import {readBuild424ForUser} from "@/lib/build424-database";
+import {readBuild425ForUser} from "@/lib/build425-operational-database";
+import {readBuild471LiveSignedSources} from "@/lib/build435-peer-release-ledger-database";
+import {readBuild418RecoveryRollback} from "@/lib/build418-recovery-rollback-database";
+import {buildProductionLearningReview} from "@/lib/production-learning-database";
+import {build509Maturity} from "@/lib/build509-maturity";
 export const dynamic="force-dynamic";
-export default async function OperationalMaturityClosurePage(){
+export default async function Page(){
  const session=await auth.api.getSession({headers:await headers()});if(!session)redirect("/sign-in?callbackUrl=%2Foperational-maturity-closure");
- const m=await readBuild424ForUser(session.user.id);
- return <main className="shell reviewShell masterInstrumentShell opsCommandScreen opsCommandScreen--status">
-  <section className="hero reviewHero"><p className="eyebrow">Build 424 · Operational Maturity Closure, Security Renewal & Next Roadmap Ceremony</p>
-   <h1>Operational maturity closure with an honest path to 100%</h1>
-   <p className="lead">Close only evidence-proven maturity targets, renew seven-application security and relationship assurance, and publish the next owner-gated roadmap without turning Production GREEN into fake live evidence.</p>
-   <div className="heroActions"><Link className="secondaryButton" href="/operator-production-ceremony">Build 423 Ceremony</Link><Link className="secondaryButton" href="/master-security-certification">Security Certification</Link><Link className="secondaryButton" href="/master-sysop">Master Sysop</Link><Link className="secondaryButton" href="/runbooks">Runbooks</Link></div>
-  </section>
-  <section className="dataQualityPolicyNote"><strong>{m.governanceState.replaceAll("_"," ")}</strong><p>Software maturity is 95.8%. Live signer/token enrollment, transport verification and physical reboot witness remain separate closure evidence and may keep the operational state on HOLD.</p></section>
-  <section className="reviewSummary"><div className="commandMetrics">
-   <article><strong>{m.counts.requiredLocalSlots-m.missingLocal.length-m.invalidLocal.length}/{m.counts.requiredLocalSlots}</strong><span>local maturity renewals</span></article>
-   <article><strong>{m.counts.requiredDirectionalSlots-m.missingRelationships.length-m.invalidRelationships.length}/{m.counts.requiredDirectionalSlots}</strong><span>relationship renewals</span></article>
-   <article><strong>{m.counts.requiredRoadmapSlots-m.missingRoadmap.length-m.invalidRoadmap.length}/{m.counts.requiredRoadmapSlots}</strong><span>roadmap ceremony slots</span></article>
-   <article><strong>{m.counts.totalCheckpoints}</strong><span>total checkpoints</span></article>
-  </div></section>
-  <section className="reviewQueue"><div className="sectionHeading"><div><p className="eyebrow">Completion scorecard</p><h2>Formal Build 422 baseline → Build 424 closure</h2></div></div>
-   <div className="commandMetrics"><article><strong>{m.completionScorecard.previousFormalPercent}%</strong><span>formal baseline</span></article><article><strong>{m.completionScorecard.currentPercent}%</strong><span>Build 424 software maturity</span></article><article><strong>+{m.completionScorecard.movementPercentagePoints}</strong><span>percentage points</span></article><article><strong>{m.completionScorecard.remainingTo100PercentagePoints}</strong><span>points remaining to 100</span></article></div>
-  </section>
-  <section className="dataQualityPolicyNote"><strong>No automatic Build 425 under the current denominator.</strong><p>At 95.8%, only 4.2 percentage points remain. A future numbered build cannot satisfy the standing 5–10 point rule unless the denominator is deliberately re-baselined first. The remaining work belongs in the evidence-based Pathway to 100% closure program.</p></section>
+ const m=await readBuild424ForUser(session.user.id); // existing operator/owner gate before other reads
+ const now=new Date();
+ const [operational,signed,recovery,learning]=await Promise.allSettled([readBuild425ForUser(session.user.id),readBuild471LiveSignedSources(session.user.id),readBuild418RecoveryRollback(session.user.id,now.toISOString()),buildProductionLearningReview(session.user.id)]);
+ const assessment=build509Maturity({maturity:m,operational:operational.status==="fulfilled"?operational.value:null,signed:signed.status==="fulfilled"?signed.value:null,recovery:recovery.status==="fulfilled"?recovery.value:null},now);
+ const value=(v:number|null)=>v===null?"UNKNOWN":String(v);
+ return <main className="shell reviewShell masterInstrumentShell opsCommandScreen opsCommandScreen--status ownerOperations506">
+ <section className="hero reviewHero"><p className="eyebrow">Build 509 · Master Ecosystem Operational Maturity and Production Learning</p><h1>Seven-application operational evidence</h1><p className="lead">Current qualified checkpoints, not a software completion percentage. A release deployment, signed observation, independently accepted operation and recovery exercise are distinct claims.</p><div className="heroActions"><Link className="secondaryButton" href="/master-suite">Owner command centre</Link><Link className="secondaryButton" href="/release-certification">Release certification</Link><Link className="secondaryButton" href="/production-learning">Production learning</Link><Link className="secondaryButton" href="/recovery-rollback-certification">Recovery and rollback</Link></div></section>
+ <section className="reviewSummary"><div className="commandMetrics"><article><strong>{assessment.localCoverage.verified}/{assessment.localCoverage.total}</strong><span>Qualified local maturity checkpoints</span></article><article><strong>{assessment.relationshipCoverage?assessment.relationshipCoverage.verified+"/"+assessment.relationshipCoverage.total:"UNKNOWN"}</strong><span>Qualified relationship renewals</span></article><article><strong>{value(assessment.signedTransportCount)}/7</strong><span>Fresh signed transport observations</span></article><article><strong>{value(assessment.liveAcceptanceCount)}/7</strong><span>Enrollment and accepted telemetry</span></article></div></section>
+ <section className="dataQualityPolicyNote"><p>Historical Build 424 software score: {m.completionScorecard.currentPercent}% (not recalculated here). Current overall completion percentage: UNKNOWN. Independent suite certification not established. Original-host reboot witness: {assessment.rebootWitness===null?"UNKNOWN":assessment.rebootWitness?"RECORDED":"NOT VERIFIED"}. Source queries are bounded; missing evidence means no qualifying record found, not a proven operational failure.</p></section>
+ <section className="reviewQueue"><h2>Application evidence and remaining deficiencies</h2><div className="masterGovernanceGrid ownerWorkGrid506">{assessment.rows.map(r=><article className="reviewBatchSummary" key={r.appId}><h3>{r.appId}</h3><p>Signed transport: {r.signedTransport} · Live acceptance: {r.acceptance}</p><p>Observed source revision: {r.observedSourceRevision??"UNKNOWN"} (not verified as current Git main)</p><p>Database recovery: {r.databaseRecovery} · Rollback: {r.rollback}</p>{r.local.map(l=><p key={l.domain}>{l.domain.replaceAll("_"," ")}: {l.state}</p>)}</article>)}</div></section>
+ <section className="reviewQueue"><h2>Production learning: authorized local workspaces</h2>{learning.status==="fulfilled"?<><p>Findings from existing workspace evidence; not seven-app customer outcome statistics.</p><div className="masterGovernanceGrid ownerWorkGrid506">{learning.value.findings.filter(f=>f.status!=="healthy").map(f=><article className="reviewBatchSummary" key={f.key}><h3>{f.title}</h3><p>{f.status} · {f.category}</p><p>{f.evidence}</p><p>Next action: {f.action} · Owner: {f.owner}</p></article>)}</div>{learning.value.findings.every(f=>f.status==="healthy")&&<p>No non-healthy findings in the returned local workspace assessment; not proof of suite acceptance.</p>}</>:<p>Production learning source unavailable; findings unknown.</p>}</section>
+ <section className="reviewQueue"><h2>Roadmap renewal</h2><p>Prioritize missing signed exchanges, source-owned financial and operational feeds, supervised recovery exercises, actual customer journeys and independent device acceptance. Existing integration and permission protections remain in effect. Numbered follow-up releases require explicit owner authorization; no historical score is inflated.</p><Link href="/owner-journey-evidence">Customer journey evidence</Link></section>
  </main>;
 }
