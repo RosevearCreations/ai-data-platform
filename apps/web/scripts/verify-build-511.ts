@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import {matchingRuntimeIdentity,threeMasterAdmission} from "../lib/build511-master-identity";
+const now=Date.parse("2026-12-12T12:00:00Z"),commit="a".repeat(40);
+const p={tokenDigest:"b".repeat(64),issuer:"issuer",subjectDigest:"c".repeat(64),providerProjectId:"project",keyDigest:"d".repeat(64),issuedAt:new Date(now-1000).toISOString(),expiresAt:new Date(now+1000).toISOString()};
+const r={receipt_id:"fixture",token_digest:p.tokenDigest,source_commit:commit,phase:"PROTECTED_RUNTIME",issuer:p.issuer,subject_digest:p.subjectDigest,project_id:p.providerProjectId,key_digest:p.keyDigest,issued_at:new Date(p.issuedAt),expires_at:new Date(p.expiresAt)};
+assert.ok(matchingRuntimeIdentity(r,p,commit,"PROTECTED_RUNTIME",now));
+assert.equal(matchingRuntimeIdentity(r,p,commit,"PRODUCTION_BUILD",now),false);
+assert.equal(matchingRuntimeIdentity({...r,phase:"PRODUCTION_BUILD"},p,commit,"PROTECTED_RUNTIME",now),false);
+assert.equal(matchingRuntimeIdentity(r,p,"e".repeat(40),"PROTECTED_RUNTIME",now),false);
+assert.equal(matchingRuntimeIdentity(r,{...p,tokenDigest:"f".repeat(64)},commit,"PROTECTED_RUNTIME",now),false);
+assert.equal(matchingRuntimeIdentity(r,p,commit,"PROTECTED_RUNTIME",now+1000),false);
+const good={localSigned:true,brokerSigned:true,hubRelay:true,providerIdentity:true,receiverTrust:true};
+assert.equal(threeMasterAdmission(good).independentThreeWayExchangeVerified,false);
+assert.equal(threeMasterAdmission({...good,hubRelay:false}).state,"PARTIAL_OR_UNVERIFIED_MASTER_TRUST");
+console.log("Build 511 exact runtime identity reuse and three-master trust boundaries: PASS");

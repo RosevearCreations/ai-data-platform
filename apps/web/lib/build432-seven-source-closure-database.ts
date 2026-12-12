@@ -26,6 +26,7 @@ async function publicCloudflareProbe(appId:"rosevear-comms-hub"|"devilndove"|"ro
   if(x.res.status!==200)return {appId,verified:false,receiptId:null,sourceCommit:null,detail:"telemetry_http_"+x.res.status};
   const envelope=JSON.parse(raw) as {payload:Record<string,unknown>;signature:string};
   candidateEnvelope=envelope;
+  if(envelope?.payload?.appId!==appId)throw new Error("build511_source_identity_mismatch");
   const admitted=await admitSysopTelemetryEnvelope(envelope,{expectedChallenge:challenge});
   return {appId,verified:admitted.protocolVersion==="1.2"&&admitted.challengeVerified,receiptId:String(admitted.receiptId),sourceCommit:String(envelope.payload.sourceCommit??""),detail:`v12_signed_challenge_verified_${x.latencyMs}ms`};
  }catch(e){
