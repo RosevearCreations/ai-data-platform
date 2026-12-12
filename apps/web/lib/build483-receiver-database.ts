@@ -4,11 +4,15 @@ import {BUILD481_AUDIENCE,withBuild481VerifiedCredential} from "./build481-provi
 import {recordBuild481ExchangeEvidence} from "./build481-provider-exchange-database";
 import {build483ReceiverKey,verifyBuild483TrustReceipt} from "./build483-receiver-policy";
 const hold=(state:string)=>({state,grantsCreated:0,operationalAck:false,customerDataIncluded:false});
-export async function observeBuild483Trust(native:string|undefined,identityReceiptId:string|undefined){
+export async function observeBuild483Trust(native:string|undefined,identityReceiptId:string|undefined,sweepId?:string){
  const source=process.env.VERCEL_GIT_COMMIT_SHA??"",broker=process.env.ROSEVEAR_SYSOP_EXPECTED_COMMIT_COMMS??"",spki=process.env.ROSEVEAR_BUILD483_RECEIVER_PUBLIC_SPKI;
  if(process.env.VERCEL_ENV!=="production"||process.env.ROSEVEAR_BUILD483_TRUST_PROBE_ENABLED!=="true"||!native||!identityReceiptId||!spki||!build483ReceiverKey(spki)||!(/^[a-f0-9]{40}$/).test(source)||!(/^[a-f0-9]{40}$/).test(broker))return hold("HOLD_OWNER_RECEIVER_TRUST_CONFIGURATION_REQUIRED");
  // Do not send a provider credential to a receiver whose exact release has not passed independent signed source admission.
- const admitted=await withProtectedDatabase(c=>c.query(`select 1 from app.master_build431_source_observations where sweep_id=(select sweep_id from app.master_build431_sweep_runs order by observed_at desc limit 1) and app_id='rosevear-comms-hub' and source_commit=$1 and state='ACTIVE_V12_SIGNED' and observed_at>clock_timestamp()-interval '10 minutes' limit 1`,[broker]));
+ const admitted=await withProtectedDatabase(c=>c.query(`select 1 from app.master_build431_source_observations o join app.master_build423_sysop_telemetry_receipts r on r.receipt_id::text=o.source_receipt_id::text
+ where o.sweep_id=coalesce($2::uuid,(select sweep_id from app.master_build431_sweep_runs order by observed_at desc limit 1))
+ and o.app_id='rosevear-comms-hub' and o.source_commit=$1 and o.origin=$3 and o.state='ACTIVE_V12_SIGNED' and o.challenge_verified=true and o.protocol_version='1.2'
+ and r.app_id=o.app_id and r.source_commit=o.source_commit and r.protocol_version='1.2' and r.challenge_sha256=o.challenge_sha256 and r.challenge_verified=true and r.source_signature_verified=true and r.source_commit_verified=true and r.independent_signer_pin_verified=true and r.privacy_boundary_verified=true and r.anti_replay_verified=true and r.expires_at>clock_timestamp()
+ and exists(select 1 from app.master_build477_provider_identity_receipts i where i.receipt_id=$4 and i.source_commit=$5 and i.phase='PROTECTED_RUNTIME' and i.expires_at>clock_timestamp()) limit 1`,[broker,sweepId??null,new URL(BUILD481_AUDIENCE).origin,identityReceiptId,source]));
  if(admitted.rows.length!==1)return hold("HOLD_RECEIVER_REVISION_NOT_SIGNED_ADMITTED");
  const result=await withBuild481VerifiedCredential(native,async(p,credential)=>{
  const ex=await recordBuild481ExchangeEvidence(p,identityReceiptId);
