@@ -550,6 +550,11 @@ export async function publishWebhookReceiptToEventBus(
     }
     const receipt = receiptCandidateRow(receiptResult.rows[0]);
     await requireWorkspaceAdmin(client, receipt.workspaceId);
+    // Existing duplicate receipts are preserved for audit, not eligible for a second publication.
+    if(["icamp","yard-workers","devilndove","rosiedazzlers"].includes(receipt.sourceApplicationId)){
+      const reserved=await client.query("select 1 from app.business_event_scope_reservations where workspace_id=$1 and source_application_id=$2 and environment=$3 and tenant_scope=coalesce($4::text,'') and event_id=$5 and first_receipt_id=$6",[receipt.workspaceId,receipt.sourceApplicationId,receipt.environment,receipt.tenantId,receipt.eventId,receipt.receiptId]);
+      if(reserved.rows.length!==1)throw new Error("event_bus_source_scope_receipt_not_canonical");
+    }
 
     const existing = await client.query(
       `select *
