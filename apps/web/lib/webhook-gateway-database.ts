@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 
 import type { PoolClient } from "pg";
+import {assertBuild514Tenant,build514DatabaseDenial} from "./build514-business-event";
 
 import {
   decodeWebhookSecret,
@@ -399,6 +400,7 @@ export async function createWebhookEndpoint(
     throw new Error("webhook_environment_invalid");
   }
   const tenantId = normalizeTenantId(input.tenantId);
+  assertBuild514Tenant(input.sourceApplicationId,input.environment,tenantId);
   const displayName = normalizeDisplayName(input.displayName);
   const keyId = normalizeKeyId(input.keyId);
   const secretEnvVar = normalizeSecretEnvVar(input.secretEnvVar);
@@ -862,6 +864,7 @@ export async function acceptInboundWebhook(input: {
       );
     }
     validateWebhookEventAgainstEndpoint(event, endpoint);
+    assertBuild514Tenant(endpoint.sourceApplicationId,endpoint.environment,event.tenantId);
 
     const receiptId =
       "whr_" + randomUUID().replaceAll("-", "");
@@ -1052,7 +1055,7 @@ export async function acceptInboundWebhook(input: {
     const normalized =
       error instanceof WebhookGatewayError
         ? error
-        : new WebhookGatewayError(
+        : build514DatabaseDenial(error) ?? new WebhookGatewayError(
             "webhook_intake_failed",
             500
           );
