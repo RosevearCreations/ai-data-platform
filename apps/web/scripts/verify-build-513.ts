@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import {evaluateBuild513,parseBuild513Deployment,type CapabilityObservation} from "../lib/build513-capability-discovery";
+const now=Date.parse("2026-12-13T12:00:00Z"),commit="a".repeat(40);
+const o:CapabilityObservation={appId:"icamp",commit,protocol:"1.2",receiptId:"test-fixture",recordedAtMs:now-1000,expiresAtMs:now+1000,signatureVerified:true,identityVerified:true,challengeVerified:true,privacyVerified:true,replayVerified:true,closureMatched:true,metrics:{requests:0,activeSessions:null},buildLabel:null};
+const deployment={commit,deploymentId:"dpl_fixture"};
+const run=(rows:CapabilityObservation[],d=deployment)=>evaluateBuild513(rows,{icamp:d},now);
+const result=run([o]);assert.equal(result.denominator,7);assert.equal(result.telemetryCompatible,1);assert.equal(result.exactDeploymentsMatched,1);assert.equal(result.fullInterfaceCertification,false);
+const row=result.rows.find(x=>x.appId==="icamp")!;assert.deepEqual(row.reportedMetrics,["requests"]);assert.deepEqual(row.discoveredCapabilities,["signed-telemetry-v1.2"]);
+assert.equal(run([o],{...deployment,commit:"b".repeat(40)}).incompatible,1);
+assert.equal(run([{...o,protocol:"1.1"}]).incompatible,1);
+assert.equal(run([{...o,closureMatched:false}]).telemetryCompatible,0);
+assert.equal(run([{...o,expiresAtMs:now}]).telemetryCompatible,0);
+assert.equal(run([{...o,signatureVerified:false}]).telemetryCompatible,0);
+assert.equal(run([o,o]).telemetryCompatible,0);
+assert.equal(run([]).telemetryCompatible,0);
+const p={id:"dpl_fixture",readyState:"READY",target:"production",projectId:"prj_h0MDMYdA0Cc3jwTz48aQ6fghaMyQ",alias:["i-camp-pi.vercel.app"],meta:{githubOrg:"RosevearCreations",githubRepo:"iCamp",githubCommitRef:"main",githubCommitSha:commit}};
+assert.deepEqual(parseBuild513Deployment("icamp",p),deployment);assert.equal(parseBuild513Deployment("icamp",{...p,target:"preview"}),null);assert.equal(parseBuild513Deployment("yw",p),null);assert.equal(parseBuild513Deployment("icamp",{...p,alias:[]}),null);
+console.log("Build 513 capability evidence, revision mismatch, stale receipt and provider boundary tests: PASS");
