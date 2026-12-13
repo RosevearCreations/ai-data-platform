@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";import {reconcileBuild515,type Build515Statement} from "../lib/build515-icamp-reconciliation";
+const now=Date.parse("2026-12-13T12:00:00Z"),p={purpose:"FINANCIAL_SUMMARY",bookingRef:"test-booking",folioRef:"test-folio",invoiceRef:"test-invoice",currency:"CAD",version:1,bookingMinor:10000,addOnMinor:2000,taxMinor:1560,creditMinor:0,invoiceMinor:13560,depositMinor:5000,paymentMinor:8560,refundMinor:0,balanceMinor:0,settledGrossMinor:13560,providerFeesMinor:360,settlementNetMinor:13200,settlementRef:"test-settlement"};
+const r:Build515Statement={workspaceId:"w",tenantId:"t",environment:"nonproduction",eventId:"e",receiptId:"r",observedAt:new Date(now-1000).toISOString(),payload:p};
+const run=(rows:Build515Statement[])=>reconcileBuild515(rows,now);
+assert.equal(run([r]).sourceBalanced,1);assert.equal(run([r]).independentlyReconciled,0);assert.equal(run([r,r]).duplicates,1);
+assert.equal(run([{...r,payload:{...p,invoiceMinor:1}}]).exceptions,1);
+assert.equal(run([{...r,payload:{...p,settlementNetMinor:1}}]).exceptions,1);
+assert.equal(run([r,{...r,eventId:"e2",payload:{...p,paymentMinor:1}}]).exceptions,1);
+assert.equal(run([r,{...r,tenantId:"other"}]).rows.length,2);
+assert.equal(run([{...r,payload:{...p,customerName:"not permitted"}}]).excluded,1);
+assert.equal(reconcileBuild515([r],now,true).sourceBalanced,0);
+console.log("Build 515 source-owned reconciliation and isolation: PASS");
