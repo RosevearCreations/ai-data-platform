@@ -1,0 +1,3 @@
+import {headers} from "next/headers";import {auth} from "@/lib/auth";import {readBuild513Dashboard} from "@/lib/build513-capability-database";
+export const runtime="nodejs";export const dynamic="force-dynamic";
+export async function GET(){const s=await auth.api.getSession({headers:await headers()});if(!s)return Response.json({error:"authentication_required"},{status:401});try{return Response.json(await readBuild513Dashboard(s.user.id),{headers:{"Cache-Control":"no-store"}});}catch(e){return Response.json({error:e instanceof Error&&e.message==="build513_operator_required"?"operator_required":"capability_discovery_unavailable"},{status:e instanceof Error&&e.message==="build513_operator_required"?403:503});}}
