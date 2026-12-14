@@ -42,7 +42,7 @@ export default async function Page(){
    <p>Received in window: {r.rawSourceReceiptWindowCount}; normalized North bed events: {r.acceptedUniqueEventCount}; mapping exclusions: {r.sourceMappingExcluded}; duplicate suppressions: {r.duplicatesSuppressed}; conflicting IDs: {r.conflictingEventIds}; older stages ignored: {r.outOfOrderIgnored}.</p>
    <p className="b449-muted">Read-only 14-day source window; latest {r.sourceLimit} matched receipts. {r.sourceWindowPotentiallyTruncated?"Source limit reached; historical rows may be missing.":"No source-limit indication."} Independent production acceptance remains HOLD until original YW company and customer evidence is checked.</p>
   </section>
-  <nav className="b449-links">
+  <nav className="b449-links"><Link href="/yw-job-reconciliation">Build 516 job, schedule and invoice reconciliation</Link>
    <Link href="/owner-field-weather-boundary">Build 467 offline replay and weather holds</Link>
    <Link href="/owner-connection-validation">Source connection validation</Link>
    <Link href="/owner-seven-source-freshness">Seven-source freshness</Link>
