@@ -1763,20 +1763,20 @@ export async function checkProductionDatabaseReadiness() {
   const client = await authPool.connect();
 
   try {
-    const authSchema = await client.query<{ user_table: string | null }>(
+    const authSchema = await client.query<{ user_table_exists: boolean }>(
       `
-        select to_regclass('auth."user"')::text as user_table
+        select to_regclass('auth."user"') is not null as user_table_exists
       `
     );
 
     const applicationSchema = await appPool.query<{
-      migration_table: string | null;
+      migration_table_exists: boolean;
       migration_count: string;
       latest_migration: string | null;
     }>(
       `
         select
-          to_regclass('app.schema_migrations')::text as migration_table,
+          to_regclass('app.schema_migrations') is not null as migration_table_exists,
           case
             when to_regclass('app.schema_migrations') is null then '0'
             else (select count(*)::text from app.schema_migrations)
@@ -1788,9 +1788,9 @@ export async function checkProductionDatabaseReadiness() {
       `
     );
 
-    const authReady = authSchema.rows[0]?.user_table === "auth.user";
+    const authReady = authSchema.rows[0]?.user_table_exists === true;
     const appReady =
-      applicationSchema.rows[0]?.migration_table === "app.schema_migrations";
+      applicationSchema.rows[0]?.migration_table_exists === true;
 
     return {
       ready: authReady && appReady,
