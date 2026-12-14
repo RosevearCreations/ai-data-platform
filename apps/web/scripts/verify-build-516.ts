@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";import {reconcileBuild516,type SourceRow,type JobSummary} from "../lib/build516-yw-job-summary";
+const now=Date.parse("2026-12-13T12:00:00Z");
+const p:JobSummary={purpose:"OPERATIONS_SUMMARY",companyId:"tenant-a",workOrderId:"job-001",propertyRef:"property-1",version:1,status:"completed",crewRef:"crew-1",scheduledStart:"2026-12-12T08:00:00Z",scheduledEnd:"2026-12-12T10:00:00Z",completedAt:"2026-12-12T10:00:00Z",completionApproved:true,invoiceRef:"invoice-1",invoiceStatus:"issued",currency:"CAD",subtotalMinor:10000,taxMinor:1300,creditMinor:0,invoiceMinor:11300};
+const r:SourceRow={workspaceId:"workspace-1",tenantId:"tenant-a",environment:"nonproduction",eventId:"event-1",receiptId:"receipt-1",observedAt:new Date(now-1000).toISOString(),payload:p};
+const run=(rows:SourceRow[])=>reconcileBuild516(rows,now);const issue=(rows:SourceRow[],code:string)=>run(rows).rows.some(x=>x.issues.includes(code));
+assert.equal(run([r]).sourceReportedComplete,1);assert.equal(run([r]).independentlyAccepted,0);assert.equal(run([r,r]).duplicates,1);
+assert.equal(run([{...r,tenantId:"tenant-b"}]).excluded,1);
+assert.equal(run([{...r,payload:{...p,customerName:"not permitted"}}]).excluded,1);
+assert.ok(issue([{...r,payload:{...p,invoiceMinor:1}}],"INVOICE_TOTAL_MISMATCH"));
+assert.ok(issue([{...r,payload:{...p,status:"cancelled",completedAt:null,completionApproved:false}}],"INVOICE_BEFORE_APPROVED_COMPLETION"));
+assert.ok(issue([r,{...r,eventId:"event-2",payload:{...p,invoiceMinor:1}}],"CONFLICTING_SOURCE_EVIDENCE"));
+assert.ok(issue([r,{...r,eventId:"event-2",payload:{...p,workOrderId:"job-002"}}],"SHARED_INVOICE_ALLOCATION_UNVERIFIED"));
+const a={...p,status:"scheduled",completedAt:null,completionApproved:false,invoiceStatus:"none",invoiceRef:null,subtotalMinor:null,taxMinor:null,creditMinor:null,invoiceMinor:null};
+assert.ok(issue([{...r,payload:a},{...r,eventId:"event-2",payload:{...a,workOrderId:"job-002"}}],"CREW_SCHEDULE_OVERLAP"));
+assert.equal(run([{...r,payload:a},{...r,eventId:"event-2",tenantId:"tenant-b",payload:{...a,companyId:"tenant-b",workOrderId:"job-002"}}]).exceptions,0);
+assert.equal(reconcileBuild516([r],now,true).sourceReportedComplete,0);
+console.log("Build 516 source-owned job, schedule and invoice reconciliation: PASS");
