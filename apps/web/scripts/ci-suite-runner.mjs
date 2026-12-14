@@ -10,6 +10,7 @@ if (!["promotion", "legacy"].includes(suite)) {
 
 const suites = {
   promotion: [
+    ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-516.ts"], "Build 516 Yard Workers job schedule and invoice reconciliation"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-515.ts"], "Build 515 iCamp financial reconciliation"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-514.ts"], "Build 514 source-owned business event scope and replay safety"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-513.ts"], "Build 513 seven-application capability and deployment compatibility"],
