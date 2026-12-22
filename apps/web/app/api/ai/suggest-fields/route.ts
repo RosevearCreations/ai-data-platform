@@ -1,4 +1,5 @@
-import {masterGatewayConfig,requestMasterGateway} from "@/lib/build500-master-ai-gateway";
+import {governedRequest} from "@/lib/build523-database";
+import {masterGatewayConfig} from "@/lib/build500-master-ai-gateway";
 import { headers } from "next/headers";
 
 import {
@@ -130,7 +131,7 @@ export async function POST(request: Request) {
   let gatewayResponse: Response;
 
   try {
-    gatewayResponse = await requestMasterGateway({purpose:"suggestFields",prompt,schema:suggestionJsonSchema,config});
+    gatewayResponse = await governedRequest(session.user.id,{purpose:"suggestFields",prompt,schema:suggestionJsonSchema,config});
   } catch (error) {
     const fallback = deterministicSuggestions(parsedRequest);
 

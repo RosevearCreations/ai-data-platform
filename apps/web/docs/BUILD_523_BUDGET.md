@@ -1,0 +1,3 @@
+# AI request budget
+
+Migration 0217 is required before serving requests. Each authenticated user shares one daily UTC allowance across both purposes and providers. Assumed default 100 attempts, AIDP_AI_DAILY_REQUESTS=0 disables inference. A request count does not guarantee a dollar ceiling. Failed attempts count, including unfinalized reservations. Database outages or provider errors use the existing deterministic fallback without transmitting prompts to another provider. GET /api/ai/usage returns the signed-in user's latest 100 attempt states with no prompts, keys or results. Transport success does not certify model output. Test the migration, concurrent reservations and user isolation before deployment.
