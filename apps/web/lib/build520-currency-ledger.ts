@@ -44,7 +44,7 @@ export function reconcileBuild520(input:readonly SourceRow[],now=Date.now(),wind
     if(s.status==="settled" && (s.totalMinor!==s.settledMinor || !s.settlementRef)) issues.push("Unmatched settlement");
     if(s.status==="open" && s.settledMinor>=s.totalMinor) issues.push("Open balance inconsistent");
     if(s.settledMinor && !s.settlementRef) issues.push("Missing settlement reference");
-  return {key,source:r.source,tenantId:r.tenantId,workspaceId:r.workspaceId,environment:r.environment,observedAt:r.observedAt,summary:s,issues};
+  return {key,source:r.source,tenantId:r.tenantId,workspaceId:r.workspaceId,environment:r.environment,observedAt:r.observedAt,receiptId:r.receiptId,eventId:r.eventId,summary:s,issues};
  });
  const references=new Map<string,string[]>();
  for(const r of rows){
