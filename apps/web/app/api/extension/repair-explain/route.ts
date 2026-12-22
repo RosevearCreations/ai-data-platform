@@ -185,12 +185,13 @@ export async function POST(request: Request) {
         inputTokens,
         outputTokens,
         totalTokens,
-        estimatedCostUsd: estimateGatewayCost(
+        provider: config.provider,
+        estimatedCostUsd: config.provider==="ollama"?0:estimateGatewayCost(
           model,
           inputTokens,
           outputTokens
         ),
-        actualCostUsd: actualCost(gateway)
+        actualCostUsd: config.provider==="ollama"?0:actualCost(gateway)
       },
       warnings: []
     });
