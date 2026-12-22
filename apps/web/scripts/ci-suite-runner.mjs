@@ -13,6 +13,7 @@ const suites = {
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-production-readiness-regression.ts"], "Production database readiness regression: quoted PostgreSQL relation"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-517.ts"], "Build 517 Commission, inventory and order reconciliation"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-518.ts"], "Build 518 Booking, handover and payment reconciliation"],
+    ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-519.ts"], "Build 519 Inventory balances and procurement"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-516.ts"], "Build 516 Yard Workers job schedule and invoice reconciliation"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-515.ts"], "Build 515 iCamp financial reconciliation"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-514.ts"], "Build 514 source-owned business event scope and replay safety"],
