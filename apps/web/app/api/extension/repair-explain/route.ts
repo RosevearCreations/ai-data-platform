@@ -1,4 +1,5 @@
-import {masterGatewayConfig,requestMasterGateway} from "@/lib/build500-master-ai-gateway";
+import {governedRequest} from "@/lib/build523-database";
+import {masterGatewayConfig} from "@/lib/build500-master-ai-gateway";
 import { createHash } from "node:crypto";
 
 import {
@@ -130,7 +131,7 @@ export async function POST(request: Request) {
 
   let response: Response;
   try {
-    response = await requestMasterGateway({purpose:"repairExplain",prompt,schema:repairExplanationSchema,config});
+    response = await governedRequest(principal.userId,{purpose:"repairExplain",prompt,schema:repairExplanationSchema,config});
   } catch (reason) {
     const fallback = deterministicRepairExplanation(parsed);
     return Response.json({
