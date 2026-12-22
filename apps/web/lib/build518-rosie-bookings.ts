@@ -50,7 +50,7 @@ export function reconcileBuild518(input:readonly SourceRow[],now=Date.now(),wind
     const paid=s.depositMinor+s.additionalPaidMinor;
     if(s.refundedMinor>paid) issues.push("Refund exceeds payments");
     if(s.totalMinor-paid+s.refundedMinor!==s.balanceMinor) issues.push("Balance mismatch");
-  return {key,tenantId:r.tenantId,workspaceId:r.workspaceId,environment:r.environment,observedAt:r.observedAt,summary:s,issues};
+  return {key,tenantId:r.tenantId,workspaceId:r.workspaceId,environment:r.environment,observedAt:r.observedAt,receiptId:r.receiptId,eventId:r.eventId,summary:s,issues};
  });
  const results=rows.map(r=>({...r,state:r.issues.length?"Exception":windowTruncated||excluded?"Incomplete window":r.summary.status==="handed_over" && r.summary.balanceMinor===0?"Reported complete":"Open or cancelled"}));
  return {rows:results,excluded,duplicates,windowTruncated,exceptions:results.filter(r=>r.issues.length).length,

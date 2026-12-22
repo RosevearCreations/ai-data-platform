@@ -45,7 +45,7 @@ export function reconcileBuild519(input:readonly SourceRow[],now=Date.now(),wind
     if(s.ordered && (!s.purchaseRef || !s.supplierRef)) issues.push("Missing purchase or supplier reference");
     if(!s.ordered && (s.purchaseRef || s.supplierRef || s.unitMinor || s.taxMinor || s.creditMinor)) issues.push("Unexpected purchase details");
     if(s.ordered*s.unitMinor!==s.subtotalMinor) issues.push("Purchase amount mismatch");
-  return {key,source:r.source,tenantId:r.tenantId,workspaceId:r.workspaceId,environment:r.environment,observedAt:r.observedAt,summary:s,issues};
+  return {key,source:r.source,tenantId:r.tenantId,workspaceId:r.workspaceId,environment:r.environment,observedAt:r.observedAt,receiptId:r.receiptId,eventId:r.eventId,summary:s,issues};
  });
  const results=rows.map(r=>({...r,state:r.issues.length?"Exception":windowTruncated||excluded?"Incomplete window":r.summary.received===r.summary.ordered?"Reported complete":"Awaiting delivery"}));
  return {rows:results,excluded,duplicates,windowTruncated,exceptions:results.filter(r=>r.issues.length).length,
