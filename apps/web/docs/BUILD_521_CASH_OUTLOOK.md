@@ -1,0 +1,3 @@
+# Cash outlook
+
+Owner-only /cash-outlook uses Build 520 without new writes. Days 0 through 29 UTC, oldest payable first, no overdue inflow assumed. Reserve equals peak cumulative deficit starting from zero. Only observed records contribute. No opening balance is inferred. A partial or conflicting ledger suppresses forecasts. Synthetic fixtures test boundaries, reserve, source separation and exclusions.
