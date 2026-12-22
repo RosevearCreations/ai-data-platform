@@ -1,0 +1,9 @@
+.owner-tools { overflow-wrap:anywhere; min-width:0; }
+.owner-tools form { display:flex; flex-wrap:wrap; align-items:end; gap:1rem; margin-block:1rem; }
+.owner-tools label { display:grid; gap:.4rem; min-width:0; flex:1 1 16rem; }
+.owner-tools :is(button,input,a) { box-sizing:border-box; min-height:44px; max-width:100%; font:inherit; }
+.owner-tools input { width:100%; min-width:0; padding:.5rem; }
+.owner-tools a { display:inline-flex; align-items:center; }
+.owner-tools :focus-visible { outline:3px solid currentColor; outline-offset:4px; }
+.owner-tools article { margin-block:1rem; }
+@media(max-width:36rem) { .owner-tools button {width:100%;} }
