@@ -1760,48 +1760,28 @@ export async function bootstrapFirstOwner(userId: string) {
 
 
 export async function checkProductionDatabaseReadiness() {
-  const client = await authPool.connect();
-
-  try {
-    const authSchema = await client.query<{ user_table_exists: boolean }>(
-      `
-        select to_regclass('auth."user"') is not null as user_table_exists
-      `
-    );
-
-    const applicationSchema = await appPool.query<{
-      migration_table_exists: boolean;
-      migration_count: string;
-      latest_migration: string | null;
-    }>(
-      `
-        select
-          to_regclass('app.schema_migrations') is not null as migration_table_exists,
-          case
-            when to_regclass('app.schema_migrations') is null then '0'
-            else (select count(*)::text from app.schema_migrations)
-          end as migration_count,
-          case
-            when to_regclass('app.schema_migrations') is null then null
-            else (select max(name) from app.schema_migrations)
-          end as latest_migration
-      `
-    );
-
-    const authReady = authSchema.rows[0]?.user_table_exists === true;
-    const appReady =
-      applicationSchema.rows[0]?.migration_table_exists === true;
-
-    return {
-      ready: authReady && appReady,
-      authSchemaReady: authReady,
-      applicationSchemaReady: appReady,
-      migrationCount: Number(applicationSchema.rows[0]?.migration_count ?? 0),
-      latestMigration: applicationSchema.rows[0]?.latest_migration ?? null
-    };
-  } finally {
-    client.release();
-  }
+  // One fresh database statement per challenge. Never cache a successful result.
+  const authSchema = await authPool.query<{
+    user_table_exists: boolean;
+    migration_table_exists: boolean;
+    migration_count: string;
+    latest_migration: string | null;
+  }>(`
+    select to_regclass('auth."user"') is not null as user_table_exists,
+           to_regclass('app.schema_migrations') is not null as migration_table_exists,
+           count(*)::text as migration_count, max(name) as latest_migration
+    from app.schema_migrations
+  `);
+  const row = authSchema.rows[0];
+  const authReady = authSchema.rows[0]?.user_table_exists === true;
+  const appReady = row?.migration_table_exists === true;
+  return {
+    ready: authReady && appReady,
+    authSchemaReady: authReady,
+    applicationSchemaReady: appReady,
+    migrationCount: Number(row?.migration_count ?? 0),
+    latestMigration: row?.latest_migration ?? null
+  };
 }
 
 export async function withIntegrationDatabase<T>(
