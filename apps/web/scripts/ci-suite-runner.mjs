@@ -85,7 +85,8 @@ const suites = {
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "ci:spine"], "current integration spine"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "node", "--import", "tsx", "scripts/verify-ql337-comms-broker.ts"], "QL-337 Comms broker contract and no-delivery gate"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "ci:db-core"], "core database + integration schema"],
-    ["pnpm", ["--filter", "@rosevear/ai-data-web", "build"], "production-equivalent web build"]
+    ["pnpm", ["--filter", "@rosevear/ai-data-web", "build"], "production-equivalent web build"],
+    ...(process.env.GITHUB_ACTIONS==="true"?[["pnpm",["--filter","@rosevear/ai-data-web","exec","node","scripts/ci-owner-journey.cjs"],"Build 527/528 isolated browser journey"]]:[])
   ],
   legacy: [
     ["pnpm", ["--filter", "@rosevear/ai-data-connector-sdk", "build"], "connector SDK build + tests before standalone historical audit"],
