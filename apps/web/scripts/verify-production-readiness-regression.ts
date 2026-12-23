@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {authPool,checkProductionDatabaseReadiness,closeDatabasePools} from "../lib/database";
+import {verifyForegroundRefresh} from "./check-foreground-refresh";
 async function main(){
+ await verifyForegroundRefresh();
  const source=readFileSync(new URL("../lib/database.ts",import.meta.url),"utf8");
  assert.ok(source.includes(`to_regclass('auth."user"') is not null as user_table_exists`));
  assert.ok(source.includes("to_regclass('app.schema_migrations') is not null as migration_table_exists"));
