@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import {foregroundRefresh} from "@/lib/foreground-refresh";
 import Link from "next/link";
 
 import type {
@@ -99,10 +100,7 @@ export function CollectionRunConsole({
 
   useEffect(() => {
     if (!activeRemoteRuns) return;
-    const timer = window.setInterval(() => {
-      void refresh().catch(() => undefined);
-    }, 2500);
-    return () => window.clearInterval(timer);
+    return foregroundRefresh(refresh,2500);
   }, [activeRemoteRuns]);
 
   const workspaceNames = useMemo(
@@ -281,7 +279,7 @@ export function CollectionRunConsole({
                   </div>
                   <p>
                     {source.remote.activeJobId
-                      ? "Run active; evidence refreshes automatically."
+                      ? "Run active. Evidence refreshes while this tab is visible."
                       : source.remote.runnable
                         ? "All existing Browserless gates are currently satisfied."
                         : "Browserless remains fail-closed."}
