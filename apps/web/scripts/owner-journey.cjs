@@ -39,9 +39,19 @@ async function exercise(browser,width){
       const box=await control.boundingBox();
       assert.ok(box && box.height>=44 && box.width>=44);
     }
+    console.log("Viewport fits and keyboard submission passed",width);
     const citation=await hit.innerText();
     for(const part of ["nonproduction","TEST-shop",process.env.TEST_WORKSPACE_ID,"Reported complete","receipt "+process.env.TEST_RECEIPT_ID,"v2"])
       assert.ok(citation.includes(part),"Missing synthetic citation component");
+    if(width===1280 && process.env.GITHUB_ACTIONS==="true"){
+      await page.goto(origin+"/ledger-review");
+      await page.getByRole("button",{name:"Schedule daily review"}).click();
+      await page.getByRole("heading",{name:"review",exact:true}).waitFor();
+      await page.getByText(/entries checked 0/).waitFor();
+      await page.reload();
+      await page.getByRole("heading",{name:"review",exact:true}).waitFor();
+      console.log("Daily review persisted, empty ledger requires review");
+    }
   } finally { await context.close(); }
 }
 async function main(){

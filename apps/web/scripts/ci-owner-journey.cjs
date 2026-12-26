@@ -41,7 +41,7 @@ async function main(){
       depositMinor:2000,additionalPaidMinor:9300,refundedMinor:0,balanceMinor:0};
     const body=JSON.stringify({data});
     await db.query("begin");
-    await db.query("insert into app.workspaces(id,slug,name,type) values($1,$2,'TEST journey','business')",[workspace,"test-"+workspace]);
+    await db.query("insert into app.workspaces(id,slug,name,type,profile_key) values($1,$2,'TEST journey','business','rosie-detailing')",[workspace,"test-"+workspace]);
     await db.query("insert into app.workspace_members(workspace_id,user_id,role) values($1,$2,'owner')",[workspace,actor]);
     await db.query("insert into app.master_sysop_members(user_id,role,granted_by,note) values($1,'owner',$1,'Synthetic CI only') on conflict do nothing",[actor]);
     await db.query(`insert into app.webhook_endpoints(endpoint_id,endpoint_key,workspace_id,source_application_id,
@@ -59,6 +59,21 @@ async function main(){
     execFileSync(process.execPath,["scripts/owner-journey.cjs"],{timeout:150000,stdio:"inherit",
       env:{...process.env,NODE_PATH:path.join(dir,"node_modules"),TEST_OWNER_EMAIL:email,
         TEST_OWNER_PASSWORD:password,TEST_RECEIPT_ID:receipt,TEST_WORKSPACE_ID:workspace}});
+    const reviewed=await db.query(`select outcome,checked,attempts,
+      due_at-last_run between interval '23 hours 59 minutes' and interval '24 hours 1 minute' as scheduled
+      from app.ledger_reviews where actor=$1`,[actor]);
+    assert.deepEqual(reviewed.rows,[{outcome:"review",checked:0,attempts:0,scheduled:true}]);
+    await db.query("begin");
+    await db.query("set local role ai_data_runtime");
+    await db.query("select set_config('app.user_id','TEST-unrelated',true)");
+    for(const sql of ["select actor from app.ledger_reviews where actor=$1",
+      "update app.ledger_reviews set attempts=1 where actor=$1",
+      "select receipt_id from app.webhook_receipts where receipt_id=$1"]){
+      const check=await db.query(sql,[sql.includes("receipt")?receipt:actor]);
+      assert.equal(check.rowCount,0);
+    }
+    await db.query("rollback");
+    console.log("Synthetic schedule and receipt isolation passed");
   } finally {
     server?.kill();
     await db.end();
