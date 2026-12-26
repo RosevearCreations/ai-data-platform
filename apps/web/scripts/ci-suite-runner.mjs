@@ -12,6 +12,17 @@ const suites = {
   promotion: [
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-production-readiness-regression.ts"], "Production database readiness regression: quoted PostgreSQL relation"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-517.ts"], "Build 517 Commission, inventory and order reconciliation"],
+    ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-518.ts"], "Build 518 Booking, handover and payment reconciliation"],
+    ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-519.ts"], "Build 519 Inventory balances and procurement"],
+    ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-520.ts"], "Build 520 Currency-aware ledger reconciliation"],
+    ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-521.ts"], "Build 521 Cash flow forecast"],
+    ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-522.ts"], "Build 522 Governed local inference"],
+    ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-523.ts"], "Build 523 AI request budget"],
+    ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-529.ts"], "Build 529 Operational evidence gaps"],
+    ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-527.ts"], "Build 527 Synthetic booking journey"],
+    ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-526.ts"], "Build 526 Isolated restore drill"],
+    ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-525.ts"], "Build 525 Scheduled ledger review"],
+    ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-524.ts"], "Build 524 Owner source search"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-516.ts"], "Build 516 Yard Workers job schedule and invoice reconciliation"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-515.ts"], "Build 515 iCamp financial reconciliation"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-514.ts"], "Build 514 source-owned business event scope and replay safety"],
@@ -74,7 +85,8 @@ const suites = {
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "ci:spine"], "current integration spine"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "node", "--import", "tsx", "scripts/verify-ql337-comms-broker.ts"], "QL-337 Comms broker contract and no-delivery gate"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "ci:db-core"], "core database + integration schema"],
-    ["pnpm", ["--filter", "@rosevear/ai-data-web", "build"], "production-equivalent web build"]
+    ["pnpm", ["--filter", "@rosevear/ai-data-web", "build"], "production-equivalent web build"],
+    ...(process.env.GITHUB_ACTIONS==="true"?[["pnpm",["--filter","@rosevear/ai-data-web","exec","node","scripts/ci-owner-journey.cjs"],"Build 527/528 isolated browser journey"]]:[])
   ],
   legacy: [
     ["pnpm", ["--filter", "@rosevear/ai-data-connector-sdk", "build"], "connector SDK build + tests before standalone historical audit"],

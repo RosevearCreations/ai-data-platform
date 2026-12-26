@@ -1,0 +1,3 @@
+# Supervised restore drill
+
+Review the compact gate log for the disposable restore result. The script only runs its database phase in GitHub Actions on the local PostgreSQL 18 test container. It dumps the synthetic database using the matching client, restores into a newly created database, compares application table counts, checks cross-actor isolation and rolls back a synthetic review. A pre-existing target aborts creation before cleanup is armed for that database. The archive and newly created database are removed on exit. Production backups, retention, recovery time and actual rollback remain unverified. Never supply production credentials.
