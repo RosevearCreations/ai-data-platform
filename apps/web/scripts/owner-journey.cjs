@@ -43,6 +43,15 @@ async function exercise(browser,width){
     const citation=await hit.innerText();
     for(const part of ["nonproduction","TEST-shop",process.env.TEST_WORKSPACE_ID,"Reported complete","receipt "+process.env.TEST_RECEIPT_ID,"v2"])
       assert.ok(citation.includes(part),"Missing synthetic citation component");
+    await input.fill("TEST-missing-booking");
+    await input.press("Enter");
+    await page.getByRole("status").filter({hasText:/^0 matches/}).waitFor();
+    assert.equal(await hit.count(),0);
+    await input.fill(process.env.TEST_RECEIPT_ID);
+    await input.press("Enter");
+    await hit.waitFor();
+    assert.equal(await hit.innerText(),citation);
+    console.log("Empty search cleared prior results and receipt lookup matched",width);
     if(width===1280 && process.env.GITHUB_ACTIONS==="true"){
       await page.goto(origin+"/ledger-review");
       await page.getByRole("button",{name:"Schedule daily review"}).click();
@@ -50,6 +59,12 @@ async function exercise(browser,width){
       await page.getByText(/entries checked 0/).waitFor();
       await page.reload();
       await page.getByRole("heading",{name:"review",exact:true}).waitFor();
+      await page.getByRole("button",{name:"Pause daily review"}).click();
+      await page.getByText(/Paused by owner/).waitFor();
+      await page.reload();
+      await page.getByRole("button",{name:"Resume",exact:true}).click();
+      await page.getByRole("heading",{name:"review",exact:true}).waitFor();
+      console.log("Owner pause persisted and resume completed a new review");
       console.log("Daily review persisted, empty ledger requires review");
     }
   } finally { await context.close(); }

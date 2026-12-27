@@ -15,7 +15,7 @@ async function actor(){
 async function update(form:FormData){
   "use server";
   const action=form.get("action");
-  if(action!=="start" && action!=="resume") throw Error("Invalid action");
+  if(action!=="start" && action!=="resume" && action!=="pause") throw Error("Invalid action");
   await ledgerSchedule(await actor(),action);
   redirect("/ledger-review");
 }
@@ -32,12 +32,12 @@ export default async function Page(){
     {job && <section aria-live="polite">
       <h2>{job.outcome}</h2>
       <p>Last attempt {job.last_run?.toISOString()??"never"} · entries checked {job.checked??"unknown"}</p>
-      {job.outcome==="paused"?<p>Three attempts failed. Check database access before resuming.</p>:
+      {job.outcome==="paused"?<p>{job.attempts===3?"Three attempts failed. Check database access before resuming.":"Paused by owner. Resume to run a fresh review."}</p>:
         <><p>Next check {job.due_at.toISOString()}</p><DueRunner due={job.due_at.getTime()} run={run}/></>}
     </section>}
-    {(!job||job.outcome==="paused") && <form action={update}>
-      <button name="action" value={job?"resume":"start"}>{job?"Resume":"Schedule daily review"}</button>
-    </form>}
+    <form action={update}>
+      <button name="action" value={!job?"start":job.outcome==="paused"?"resume":"pause"}>{!job?"Schedule daily review":job.outcome==="paused"?"Resume":"Pause daily review"}</button>
+    </form>
     <Link href="/currency-ledger">View ledger</Link>
   </main>;
 }

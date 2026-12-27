@@ -31,6 +31,17 @@ pg_restore --exit-on-error --single-transaction -d "$restore_db" "$archive"
 for db in "$source_db" "$restore_db"; do
   count=$(psql -XAt -v ON_ERROR_STOP=1 -d "$db" -c "select count(*) from pg_tables where schemaname='app'")
   test "$count" -gt 0
+  migrations=$(psql -XAt -v ON_ERROR_STOP=1 -d "$db" -c "select name from app.schema_migrations order by name")
+  test -n "$migrations"
+  tables=$(psql -XAt -v ON_ERROR_STOP=1 -d "$db" -c "select tablename from pg_tables where schemaname='app' order by tablename")
+  if [ "$db" = "$source_db" ]; then
+    source_migrations="$migrations"
+    source_tables="$tables"
+  else
+    test "$migrations" = "$source_migrations"
+    test "$tables" = "$source_tables"
+    echo "Restored application table names and migration history matched"
+  fi
   if [ "$db" = "$source_db" ]; then expected=$count; else test "$expected" = "$count"; fi
 done
 psql -X -v ON_ERROR_STOP=1 -d "$restore_db" <<'SQL'

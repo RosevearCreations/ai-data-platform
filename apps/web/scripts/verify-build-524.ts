@@ -11,3 +11,8 @@ assert.ok(!JSON.stringify(r).includes("hidden"));
 for(const q of ["icamp T2","INV","hidden","production"]) assert.equal(searchDocuments(data,q).count,0);
 for(const q of ["","*","<script>","x ".repeat(9)]) assert.throws(()=>searchDocuments(data,q));
 assert.equal(searchDocuments(Array(30).fill(row),"ledger").hits.length,25);
+
+const longRef="TEST-"+"x".repeat(115);
+assert.equal(searchDocuments([{...row,ref:longRef}],"icamp "+longRef).count,1);
+assert.throws(()=>searchDocuments(data,longRef+"y"));
+assert.equal(searchDocuments(data,Array(8).fill("icamp").join(" ")).count,1);

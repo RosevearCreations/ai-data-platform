@@ -2,11 +2,12 @@ import {withUserDatabase} from "./database";
 import {readLedgerInTransaction} from "./build520-currency-ledger-database";
 import {nextReview} from "./build525-review";
 
-export function ledgerSchedule(user:string,action:"read"|"start"|"run"|"resume"){
+export function ledgerSchedule(user:string,action:"read"|"start"|"run"|"pause"|"resume"){
   return withUserDatabase(user,async c=>{
     const role=await c.query("select app.current_master_sysop_role() as role");
     if(role.rows[0]?.role!=="owner") throw Error("Owner required");
     if(action==="start") await c.query("insert into app.ledger_reviews(actor) values($1) on conflict do nothing",[user]);
+    if(action==="pause") await c.query("update app.ledger_reviews set outcome='paused' where actor=$1 and outcome<>'paused'",[user]);
     if(action==="resume") await c.query("update app.ledger_reviews set outcome='pending',attempts=0,due_at=now() where actor=$1 and outcome='paused'",[user]);
     if(action==="run"){
       const job=await c.query<{attempts:number}>(`select attempts from app.ledger_reviews

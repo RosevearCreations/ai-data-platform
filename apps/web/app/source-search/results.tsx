@@ -6,7 +6,7 @@ export function Results(){
   const [result,submit,pending]=useActionState(search,null);
   return <>
     <form action={submit}>
-      <label>Search terms <input name="q" maxLength={100} required /></label>
+      <label>Search terms <input name="q" maxLength={967} required /></label>
       <button disabled={pending}>Search documents</button>
     </form>
     <p role="status">{pending?"Searching…":result && (result.count+" matches. "+result.message)}</p>

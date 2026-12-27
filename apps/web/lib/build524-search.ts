@@ -5,7 +5,7 @@ export type DocumentRow = {
 };
 export function searchDocuments(rows:DocumentRow[], query:string){
   const terms=query.trim().toLowerCase().split(/\s+/);
-  if(query.length>100 || terms.length>8 || terms.some(t=>!/^[-a-z0-9._:]{1,120}$/.test(t)))
+  if(query.length>967 || terms.length>8 || terms.some(t=>!/^[-a-z0-9._:]{1,120}$/.test(t)))
     throw Error("Use up to eight words or reference numbers.");
   const index=new Map<string,Set<number>>();
   rows.forEach((r,i)=>{
