@@ -18,6 +18,7 @@ const suites = {
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-521.ts"], "Build 521 Cash flow forecast"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-522.ts"], "Build 522 Governed local inference"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-523.ts"], "Build 523 AI request budget"],
+    ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-529.ts"], "Build 529 Operational evidence gaps"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-527.ts"], "Build 527 Synthetic booking journey"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-526.ts"], "Build 526 Isolated restore drill"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-525.ts"], "Build 525 Scheduled ledger review"],
