@@ -6,6 +6,11 @@ async function test(){
  for(const v of ["-1","0","100000","1.5",""]) assert.equal(dailyLimit(v),0);
  const states:string[]=[];
  const finish=async(id:string,state:string)=>{assert.equal(id,"TEST");states.push(state);};
+ let cancelled=0;
+ const stream=(status:number)=>new Response(new ReadableStream({cancel(){cancelled++;}}),{status});
+ await assert.rejects(budgetedRequest(async()=>"TEST",async()=>stream(503),async()=>{}));
+ await assert.rejects(budgetedRequest(async()=>"TEST",async()=>stream(200),async()=>{throw Error();}));
+ assert.equal(cancelled,2);
  let sent=0;
  const send=async()=>{sent++;return Response.json({});};
  await assert.rejects(budgetedRequest(async()=>null,send,finish));

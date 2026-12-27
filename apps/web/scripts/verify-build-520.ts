@@ -33,3 +33,8 @@ assert.equal(run([r,{...debit,payload:{...debit.payload,currency:"USD"}}],now).t
 assert.equal(run([r,{...r,source:"icamp"}],now).totals.length,2);
 assert.equal(run([change({status:"open",settledMinor:1000})],now).totals[0].outstandingMinor,10300);
 assert.equal(run([r],now,true).totals.length,0);
+
+const third={...second,eventId:"TEST-third",receiptId:"TEST-receipt3",payload:{...second.payload,entryRef:"TEST-3"}};
+const shared=run([r,second,third],now);
+assert.equal(shared.exceptions,3);
+for(const row of shared.rows) assert.deepEqual(row.issues,["Shared settlement reference"]);

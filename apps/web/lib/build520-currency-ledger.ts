@@ -52,7 +52,7 @@ export function reconcileBuild520(input:readonly SourceRow[],now=Date.now(),wind
    const key=JSON.stringify([r.source,r.workspaceId,r.tenantId,r.environment,r.summary.settlementRef]);
    const previous=references.get(key);
    if(previous){
-     previous.push("Shared settlement reference");
+     if(!previous.includes("Shared settlement reference")) previous.push("Shared settlement reference");
      r.issues.push("Shared settlement reference");
    }else references.set(key,r.issues);
  }

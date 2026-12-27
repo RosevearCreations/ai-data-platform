@@ -12,7 +12,12 @@ export async function budgetedRequest(
   if(!id) throw Error("AI unavailable or daily request budget reached");
   let response:Response|undefined;
   try { response=await send(); } catch { /* use the caller's deterministic fallback */ }
-  await finish(id,response?.ok?"transport_ok":"fallback").catch(()=>{throw Error("AI audit unavailable");});
+  try { await finish(id,response?.ok?"transport_ok":"fallback"); }
+  catch {
+    await response?.body?.cancel().catch(()=>undefined);
+    throw Error("AI audit unavailable");
+  }
+  if(response && !response.ok) await response.body?.cancel().catch(()=>undefined);
   if(!response?.ok) throw Error("AI provider unavailable");
   return response;
 }

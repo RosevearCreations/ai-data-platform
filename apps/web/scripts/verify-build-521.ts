@@ -21,3 +21,9 @@ assert.equal(outlook(reconcileBuild520(rows,now,true),now).length,0);
 assert.equal(outlook(reconcileBuild520([...rows,{...rows[0],payload:null}],now),now).length,0);
 assert.equal(outlook(reconcileBuild520([...rows,{...rows[0],source:"yard-workers"}],now),now).length,2);
 console.log("Build 521 synthetic TEST forecast passed");
+
+const isolated=Array.from({length:500},(_,i)=>({...fixture("TEST-identical","outflow","2026-12-03",i+1),
+ workspaceId:"TEST-"+i}));
+const groups=outlook(reconcileBuild520(isolated,now),now);
+assert.equal(groups.length,500);
+for(const group of groups)assert.equal(group.reserve,Number(group.workspace.slice(5))+1);

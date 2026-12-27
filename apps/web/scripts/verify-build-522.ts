@@ -22,6 +22,9 @@ async function verify(){
  for(const result of [new Response(null,{status:503}),Response.json({done:false})])
    await assert.rejects(requestMasterGateway(input,async()=>{calls++;return result;}));
  assert.equal(calls,3);
+ for(const content of ["{","null","[]","false","42"])
+   await assert.rejects(requestMasterGateway(input,async()=>Response.json({done:true,message:{content}})));
+ await assert.rejects(requestMasterGateway(input,async()=>Response.json({done:true,done_reason:"length",message:{content:"{}"}})));
  console.log("Build 522 synthetic TEST local routing passed");
 }
 void verify().catch(e=>{console.error(e);process.exitCode=1;});

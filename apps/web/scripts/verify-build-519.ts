@@ -26,3 +26,8 @@ console.log("Build 519 synthetic TEST reconciliation passed");
 assert.equal(run([r,{...r,source:"icamp"}],now).rows.length,2);
 assert.equal(run([{...r,source:"unknown"}],now).excluded,1);
 assert.equal(run([change({received:15,closing:23})],now).rows[0].state,"Awaiting delivery");
+
+const snapshot=change({ordered:0,received:0,closing:8,purchaseRef:null,supplierRef:null,
+ unitMinor:0,subtotalMinor:0,taxMinor:0,totalMinor:0});
+assert.equal(run([snapshot],now).rows[0].state,"No purchase order");
+assert.equal(run([snapshot],now).sourceReportedComplete,0);

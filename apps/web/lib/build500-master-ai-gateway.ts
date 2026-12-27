@@ -25,9 +25,11 @@ export async function requestMasterGateway(input:{purpose:GatewayPurpose;prompt:
        messages:[{role:"user",content:input.prompt}],options:{num_predict:policy.maxTokens}})
    });
    if(!result.ok) throw Error("Local inference unavailable");
-   const value=await result.json() as {done?:boolean;message?:{content?:unknown};prompt_eval_count?:unknown;eval_count?:unknown};
+   const value=await result.json() as {done?:boolean;done_reason?:string;message?:{content?:unknown};prompt_eval_count?:unknown;eval_count?:unknown};
    const content=value?.message?.content;
-   if(value?.done!==true || typeof content!=="string" || !content.trim() || content.length>64000) throw Error("Invalid local inference");
+   if(value?.done!==true || value.done_reason==="length" || typeof content!=="string" || !content.trim() || content.length>64000) throw Error("Invalid local inference");
+   const parsed:unknown=JSON.parse(content);
+   if(!parsed || typeof parsed!=="object" || Array.isArray(parsed)) throw Error("Expected local JSON object");
    const count=(n:unknown)=>typeof n==="number" && Number.isSafeInteger(n) && n>=0?n:0;
    return Response.json({choices:[{message:{content}}],usage:{prompt_tokens:count(value.prompt_eval_count),completion_tokens:count(value.eval_count)}});
  }
