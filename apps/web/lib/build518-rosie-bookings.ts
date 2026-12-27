@@ -52,6 +52,17 @@ export function reconcileBuild518(input:readonly SourceRow[],now=Date.now(),wind
     if(s.totalMinor-paid+s.refundedMinor!==s.balanceMinor) issues.push("Balance mismatch");
   return {key,tenantId:r.tenantId,workspaceId:r.workspaceId,environment:r.environment,observedAt:r.observedAt,summary:s,issues};
  });
+ // A single handover cannot independently substantiate multiple bookings in one scope.
+ const handovers=new Map<string,string[]>();
+ for(const row of rows){
+   if(!row.summary.handoverRef) continue;
+   const key=JSON.stringify([row.workspaceId,row.tenantId,row.environment,row.summary.handoverRef]);
+   const previous=handovers.get(key);
+   if(previous){
+     if(!previous.includes("Shared handover reference")) previous.push("Shared handover reference");
+     row.issues.push("Shared handover reference");
+   }else handovers.set(key,row.issues);
+ }
  const results=rows.map(r=>({...r,state:r.issues.length?"Exception":windowTruncated||excluded?"Incomplete window":r.summary.status==="handed_over" && r.summary.balanceMinor===0?"Reported complete":"Open or cancelled"}));
  return {rows:results,excluded,duplicates,windowTruncated,exceptions:results.filter(r=>r.issues.length).length,
    sourceReportedComplete:results.filter(r=>r.state==="Reported complete").length,independentlyAccepted:0};
