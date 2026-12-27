@@ -1,0 +1,5 @@
+# Build 519 — Business inventory
+
+Open /stock-reconciliation as an owner. This view consumes `inventory.procurement.summary` from `devilndove`, `icamp`, `yard-workers` or `rosiedazzlers` with separate source scopes through the existing authenticated Build 514 first-receipt reservation. See lib/build519-stock-reconciliation.ts for the exact data fields and scripts/verify-build-519.ts for a synthetic TEST example. No customer details or writes.
+
+Each stockRef identifies one SKU at one location for one purchase line and period. Units are whole items. Opening plus delivered less issued equals closing. Suggested review uses closing less reservations plus outstanding deliveries. No purchase is submitted. CAD and USD use integer cents. Total equals subtotal plus tax less credits. Counts cover both environments, labelled on each row, within 30 days and 1,000 receipts. Conflicting versions are flagged. An incomplete window suppresses completion counts. Source reports cannot establish independent acceptance or authorize payments. Production enrollment and actual source delivery require separate evidence.
