@@ -23,3 +23,11 @@ for(const eventId of ["TEST-event","TEST-other"])
   assert.equal(run([r,{...change({taxMinor:1}),eventId}],now).exceptions,1);
 assert.equal(run([{...change({version:2}),eventId:"TEST-new"},r],now).rows[0].summary.version,2);
 console.log("Build 518 synthetic TEST reconciliation passed");
+
+const another={...r,eventId:"TEST-other",receiptId:"TEST-other-receipt",payload:{...p,bookingId:"TEST-next"}};
+assert.equal(run([r,another],now).sourceReportedComplete,0);
+assert.equal(run([another,r],now).exceptions,2);
+assert.equal(run([r,{...another,workspaceId:"TEST-elsewhere"}],now).sourceReportedComplete,2);
+assert.equal(run([r,{...another,environment:"production"}],now).sourceReportedComplete,2);
+assert.equal(run([r,another,{...another,eventId:"TEST-fixed",receiptId:"TEST-fixed-receipt",
+ payload:{...another.payload,version:2,handoverRef:"TEST-second-release"}}],now).exceptions,0);
