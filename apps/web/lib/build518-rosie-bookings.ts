@@ -50,7 +50,7 @@ export function reconcileBuild518(input:readonly SourceRow[],now=Date.now(),wind
     const paid=s.depositMinor+s.additionalPaidMinor;
     if(s.refundedMinor>paid) issues.push("Refund exceeds payments");
     if(s.totalMinor-paid+s.refundedMinor!==s.balanceMinor) issues.push("Balance mismatch");
-  return {key,tenantId:r.tenantId,workspaceId:r.workspaceId,environment:r.environment,observedAt:r.observedAt,summary:s,issues};
+  return {key,tenantId:r.tenantId,workspaceId:r.workspaceId,environment:r.environment,observedAt:r.observedAt,receiptId:r.receiptId,eventId:r.eventId,summary:s,issues};
  });
  // A single handover cannot independently substantiate multiple bookings in one scope.
  const handovers=new Map<string,string[]>();
