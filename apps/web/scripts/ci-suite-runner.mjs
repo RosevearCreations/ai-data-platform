@@ -16,6 +16,7 @@ const suites = {
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-519.ts"], "Build 519 Inventory balances and procurement"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-520.ts"], "Build 520 Currency-aware ledger reconciliation"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-521.ts"], "Build 521 Cash flow forecast"],
+    ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-522.ts"], "Build 522 Governed local inference"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-516.ts"], "Build 516 Yard Workers job schedule and invoice reconciliation"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-515.ts"], "Build 515 iCamp financial reconciliation"],
     ["pnpm", ["--filter", "@rosevear/ai-data-web", "exec", "tsx", "scripts/verify-build-514.ts"], "Build 514 source-owned business event scope and replay safety"],
