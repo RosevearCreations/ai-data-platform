@@ -1,0 +1,5 @@
+# Build 518 — Rosie Dazzlers
+
+Open /rosie-bookings as an owner. This view consumes `rosiedazzlers.booking.handover.summary` from `rosiedazzlers` through the existing authenticated Build 514 first-receipt reservation. See lib/build518-rosie-bookings.ts for the exact data fields and scripts/verify-build-518.ts for a synthetic TEST example. No customer details or writes.
+
+UTC timestamps include milliseconds. Additional payments exclude the deposit. Refunds reduce net payments. The balance must match the total less net payments. A reported complete booking needs an accepted handover reference and zero balance. CAD and USD use integer cents. Total equals subtotal plus tax less credits. Counts cover both environments, labelled on each row, within 30 days and 1,000 receipts. Conflicting versions are flagged. An incomplete window suppresses completion counts. Source reports cannot establish independent acceptance or authorize payments. Production enrollment and actual source delivery require separate evidence.

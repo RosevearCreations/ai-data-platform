@@ -1,0 +1,3 @@
+# Private inference
+
+The existing suggestion and repair endpoints retain their session controls and output validation. Default routing remains unchanged. On an isolated private server with a locally installed Ollama model and cloud inference disabled, set AIDP_PRIVATE_HOST=true, AIDP_AI_PROVIDER=ollama and AIDP_OLLAMA_MODEL to the installed model tag. Vercel deployments reject this mode. Only the fixed loopback /api/chat endpoint is used. No provider credentials, redirects or external retry. Reported zero cost covers gateway fees only. Remove the override to revert. No live configuration changed. Tests mock the transport.
