@@ -1,3 +1,5 @@
+import "./check-migration-review";
+import {execFileSync} from "node:child_process";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {authPool,checkProductionDatabaseReadiness,closeDatabasePools} from "../lib/database";
@@ -11,6 +13,7 @@ async function main(){
  assert.ok(!source.includes('user_table === "auth.user"'));
  if(process.env.GITHUB_ACTIONS==="true"){
   try{
+   execFileSync(process.execPath,["--import","tsx","scripts/review-release-migrations.ts"],{stdio:"inherit"});
    const actual=await checkProductionDatabaseReadiness();
    assert.equal(actual.authSchemaReady,true,"existing quoted auth.user relation must be detected");
    assert.equal(actual.applicationSchemaReady,true);
