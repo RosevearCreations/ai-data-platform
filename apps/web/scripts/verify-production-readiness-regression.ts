@@ -14,6 +14,18 @@ async function main(){
  if(process.env.GITHUB_ACTIONS==="true"){
   try{
    execFileSync(process.execPath,["--import","tsx","scripts/review-release-migrations.ts"],{stdio:"inherit"});
+   const target=new URL(process.env.DATABASE_URL??"");
+   assert.equal(target.hostname,"127.0.0.1");
+   assert.equal(target.pathname,"/ai_data_platform_test");
+   assert.equal(target.port,"5432");
+   assert.equal(target.searchParams.get("sslmode"),"verify-full");
+   const snapshot=()=>authPool.query("select name,applied_at::text as stamp from app.schema_migrations order by name");
+   const before=await snapshot();
+   const output=execFileSync(process.execPath,["--import","tsx","scripts/migrate.ts"],{encoding:"utf8",timeout:60000});
+   assert.ok(output.includes(`Migration inventory: ${before.rows.length} files, 0 pending`));
+   assert.doesNotMatch(output,/^Applied /m);
+   assert.deepEqual((await snapshot()).rows,before.rows);
+   console.log("Repeat migration left all applied names and timestamps unchanged",before.rows.length);
    const actual=await checkProductionDatabaseReadiness();
    assert.equal(actual.authSchemaReady,true,"existing quoted auth.user relation must be detected");
    assert.equal(actual.applicationSchemaReady,true);
