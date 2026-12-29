@@ -8,3 +8,5 @@ Use the exact release checkout and its configured database. From the repository 
 - If the review is unavailable, verify service and role access before interpreting the result.
 
 For the quota incident, first confirm Neon access and the latest protected main. Compare history against that checkout before retrying. After deployment verify the exact provider revision and a fresh canonical challenge including database readiness. Run this script separately from production builds to avoid extra recurring traffic.
+
+The application migrator reads recorded filenames once per run. Pending files are rechecked inside a transaction after locking the migration table against other writers. A competing deployment that finds the file already recorded skips it. The normal auth migration step remains separate. The isolated CI rerun compares recorded names and timestamps and requires zero pending application files. This optimization reduces round trips when the schema is current. It cannot restore exhausted provider capacity.
