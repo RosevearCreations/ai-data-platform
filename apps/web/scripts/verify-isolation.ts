@@ -563,7 +563,8 @@ async function main() {
             minimumDelayMs: 1500,
             maxPagesPerRun: 10,
             maxRecordsPerRun: 500,
-            reviewExpiresAt: "2027-01-01T00:00:00.000Z",
+            // Synthetic approval stays valid for the duration of this CI run only.
+            reviewExpiresAt: new Date(Date.parse(policyUpdatedAt) + 60 * 60 * 1000).toISOString(),
             status: "approved",
             notes: "CI fixture.",
             revision: 1,
