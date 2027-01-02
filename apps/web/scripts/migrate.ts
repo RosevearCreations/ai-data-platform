@@ -93,16 +93,13 @@ async function migrateApplicationSchema() {
     .filter((file) => file.endsWith(".sql"))
     .sort();
 
-  for (const migrationFile of migrationFiles) {
-    const alreadyApplied = await adminPool.query<{ exists: boolean }>(
-      "select exists(select 1 from app.schema_migrations where name = $1)",
-      [migrationFile]
-    );
+  // Read the applied names once. Only pending files need a locked recheck.
+  const history = await adminPool.query<{name:string}>("select name from app.schema_migrations");
+  const applied = new Set(history.rows.map(row => row.name));
+  const pending = migrationFiles.filter(name => !applied.has(name));
+  console.log(`Migration inventory: ${migrationFiles.length} files, ${pending.length} pending`);
 
-    if (alreadyApplied.rows[0]?.exists) {
-      continue;
-    }
-
+  for (const migrationFile of pending) {
     const sql = await readFile(
       resolve(migrationsDirectory, migrationFile),
       "utf8"
@@ -112,6 +109,17 @@ async function migrateApplicationSchema() {
 
     try {
       await client.query("begin");
+      // Serialize competing application migrators only for this file. The lock
+      // ends with the transaction, including when a pooled connection is used.
+      await client.query("lock table app.schema_migrations in share row exclusive mode");
+      const existing = await client.query(
+        "select 1 from app.schema_migrations where name = $1",
+        [migrationFile]
+      );
+      if (existing.rowCount) {
+        await client.query("commit");
+        continue;
+      }
       await client.query(sql);
       await client.query(
         "insert into app.schema_migrations (name) values ($1)",
